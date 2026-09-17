@@ -7,12 +7,12 @@ It is a standalone project with its own roadmap, derived from [RfidResearchGroup
 - **Maintainer:** [nieldk](https://github.com/nieldk) at [sec1.dk](https://sec1.dk/)
 - **Hardware:** ChameleonUltra / ChameleonLite (unmodified)
 
-[Chameleon Ultra CLI](../../software/README.md)
+[Chameleon Ultra CLI](https://github.com/nieldk/ChameleonUltra/software/README.md)
 
-[DESFire sample credentials](../../resource/desfire_samples/README.md)
+[DESFire sample credentials](https://github.com/nieldk/ChameleonUltra/resource/desfire_samples/README.md)
 
-[ChameleonUltra (PhreakByte Edition) — Documentation](../../docs/README.md)
+[ChameleonUltra (PhreakByte Edition) — Documentation](https://github.com/nieldk/ChameleonUltra/docs/README.md)
 
-[Installing the UF2 Bootloader on ChameleonUltra](../../firmware/tools/UF2_INSTALL.md)
+[Installing the UF2 Bootloader on ChameleonUltra](https://github.com/nieldk/ChameleonUltra/firmware/tools/UF2_INSTALL.md)
 
-[Recovery Build — revert from the UF2 bootloader back to stock](../../firmware/tools/RECOVERY_BUILD.md)
+[Recovery Build — revert from the UF2 bootloader back to stock](https://github.com/nieldk/ChameleonUltra/firmware/tools/RECOVERY_BUILD.md)
