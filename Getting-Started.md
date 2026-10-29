@@ -1,0 +1,68 @@
+# Getting Started
+
+## 1. Install the firmware
+
+**Prebuilt UF2 (recommended):** follow
+[UF2_INSTALL.md](https://github.com/nieldk/chameleonultra/blob/main/firmware/tools/UF2_INSTALL.md).
+Short version: put the device into the bootloader, then drag the `.uf2` file
+onto the `CHAMELEON` mass-storage drive that appears.
+
+**Build from source:**
+
+```sh
+cd firmware
+./build.sh
+./flash-uf2-app.sh
+```
+
+Other flash paths (`flash-dfu-app.sh`, `flash-dfu-full.sh`) remain available
+for SWD and signed-DFU workflows — see
+[Building & Flashing](Building-and-Flashing).
+
+Standalone modes (auto-clone, the GDB gateway, U2F, etc.) are **excluded by
+default** to keep the image small — opt in to the ones you want before
+building. See [Standalone Modes](Standalone-Modes#enabling-modes-at-build-time).
+
+## 2. Connect
+
+### Desktop CLI
+
+```sh
+cd software/script
+python3 -m pip install -r requirements.txt
+python3 chameleon_cli_main.py
+```
+
+Then, inside the CLI:
+
+```
+hw connect
+hw version
+```
+
+`hw connect` works over USB or BLE (Nordic UART) — native on every desktop
+OS, not just the platforms that have USB CDC drivers. `hw version` confirms
+you're actually talking to Phreakbyte firmware and reports the firmware
+build.
+
+### Browser console (no install)
+
+Open <https://sec1.dk/phreakbyte.html> in a Web-Bluetooth-capable browser
+(Chrome/Edge, desktop or Android — not Safari/Firefox), click **Connect**,
+and pick your device. See [Web Console](Web-Console) for a full tour.
+
+## 3. First things to try
+
+- `help` — full live command tree.
+- `standalone ls` — list standalone modes built into your firmware, and
+  their status.
+- `slot list` — the 8 HF + 8 LF emulation slots.
+- `hf 14a scan` — read whatever card is on the antenna.
+
+## 4. Where to go next
+
+- Running something with no host attached → [Standalone Modes](Standalone-Modes).
+- Debugging the firmware itself (memory/flash access, hardware breakpoints,
+  disassembly) → [GDB Gateway](GDB-Gateway).
+- Full command list → [docs/command.md](https://github.com/nieldk/chameleonultra/blob/main/docs/command.md).
+- Something not matching this page → [FAQ / Troubleshooting](FAQ-and-Troubleshooting).

@@ -1,18 +1,73 @@
 # Phreakbyte — ChameleonUltra Wiki
 
-**Phreakbyte edition** is an independent firmware and tooling distribution for the ChameleonUltra hardware, focused on fast, frictionless flashing and iteration.
+**Phreakbyte edition** is an independent firmware and tooling distribution for
+the ChameleonUltra hardware, maintained by [nieldk](https://github.com/nieldk)
+at [sec1.dk](https://sec1.dk), built for fast, frictionless flashing and
+iteration. It's a standalone project with its own roadmap, derived from
+[RfidResearchGroup/ChameleonUltra](https://github.com/RfidResearchGroup/ChameleonUltra)
+and licensed GPLv3.
 
-It is a standalone project with its own roadmap, derived from [RfidResearchGroup/ChameleonUltra](https://github.com/RfidResearchGroup/ChameleonUltra) and remains licensed under GPLv3.
-
-- **Maintainer:** [nieldk](https://github.com/nieldk) at [sec1.dk](https://sec1.dk/)
 - **Hardware:** ChameleonUltra / ChameleonLite (unmodified)
+- **Repo:** [nieldk/chameleonultra](https://github.com/nieldk/chameleonultra)
+- **Live web console:** <https://sec1.dk/phreakbyte.html>
 
-[Chameleon Ultra CLI](https://github.com/nieldk/ChameleonUltra/blob/main/software/README.md)
+> **Legal / responsible use:** this firmware emulates and analyzes
+> contactless card protocols for security research, interoperability
+> testing and development. Only use it on cards and systems you own or are
+> explicitly authorized to test. See
+> [Legal / responsible use](https://github.com/nieldk/chameleonultra#legal--responsible-use)
+> in the main README.
 
-[DESFire sample credentials](https://github.com/nieldk/ChameleonUltra/blob/main/resource/desfire_samples/README.md)
+## Why Phreakbyte exists
 
-[ChameleonUltra (PhreakByte Edition) — Documentation](https://github.com/nieldk/ChameleonUltra/blob/main/docs/README.md)
+Stock ChameleonUltra firmware ships a signed Nordic Secure DFU bootloader —
+every update means `nrfutil`, signed packages, and driver handling. Phreakbyte
+replaces that with a **UF2 drag-and-drop bootloader**: updating becomes "copy
+a `.uf2` file onto a USB drive." Shorter build-flash-test loops are the whole
+point.
 
-[Installing the UF2 Bootloader on ChameleonUltra](https://github.com/nieldk/ChameleonUltra/blob/main/firmware/tools/UF2_INSTALL.md)
+The RFID/NFC feature set and client protocol are carried forward from
+upstream, so existing tooling (e.g. ChameleonUltraGUI) keeps working.
 
-[Recovery Build — revert from the UF2 bootloader back to stock](https://github.com/nieldk/ChameleonUltra/blob/main/firmware/tools/RECOVERY_BUILD.md)
+## What's different from stock, at a glance
+
+| | |
+|---|---|
+| **UF2 bootloader** | Flash by copying a `.uf2` onto the `CHAMELEON` mass-storage drive — no `nrfutil`, no signed packages, no driver install for routine updates. |
+| **Stock-compatible** | The bootloader lives at the stock address and still speaks stock serial/BLE DFU as well as UF2 — stock firmware installs straight through it, no bootloader swap needed. |
+| **Native cross-platform BLE** | The desktop CLI connects over BLE (Nordic UART) as well as USB, on every OS. |
+| **Standalone modes** | Run captures and actions with no host attached — auth-trace, auto-clone, emulation sniffing, a BLE relay, a FIDO U2F/CTAP2 authenticator, an `hw gdb` memory/flash/breakpoint gateway, and more. See [Standalone Modes](Standalone-Modes). |
+| **Browser console** | A full device console that runs entirely in the browser over Web Bluetooth — no install. See [Web Console](Web-Console). |
+
+Full feature map: [Differences from Upstream](Differences-from-Upstream).
+
+## Quick start
+
+1. **Install:** flash the prebuilt UF2, or build from source — see
+   [Getting Started](Getting-Started).
+2. **Connect:** desktop CLI (`software/script/chameleon_cli_main.py`, USB or
+   BLE) or the [web console](https://sec1.dk/phreakbyte.html) (BLE only, no
+   install).
+3. **Explore:** `hw version` to confirm you're on Phreakbyte firmware,
+   `standalone ls` for the standalone-mode menu, `help` for the full command
+   tree.
+
+## Where things live
+
+- **Firmware & client source:** this repo, `firmware/` and `software/script/`.
+- **In-repo docs** (kept in sync with the code, linked from the pages here):
+  [docs/README.md](https://github.com/nieldk/chameleonultra/blob/main/docs/README.md).
+- **Upstream general usage** (protocol coverage, card types, base CLI):
+  [RfidResearchGroup/ChameleonUltra wiki](https://github.com/RfidResearchGroup/ChameleonUltra/wiki)
+  — this wiki only covers what's specific to Phreakbyte.
+
+## Pages in this wiki
+
+- [Getting Started](Getting-Started) — install, build, connect, first commands.
+- [Standalone Modes](Standalone-Modes) — what runs with no host attached, and how to arm it.
+- [GDB Gateway](GDB-Gateway) — memory/flash access and real hardware breakpoints over GDB's remote protocol, from USB, BLE, or a browser.
+- [Web Console](Web-Console) — the browser-based device console at sec1.dk/phreakbyte.html.
+- [Building & Flashing](Building-and-Flashing) — build from source, the UF2/DFU flash paths, reverting to stock.
+- [Differences from Upstream](Differences-from-Upstream) — the full feature map vs. RRG upstream, and vs. Proxmark3.
+- [Command Reference](https://github.com/nieldk/chameleonultra/blob/main/docs/command.md) — every CLI command, auto-generated from the parser.
+- [FAQ / Troubleshooting](FAQ-and-Troubleshooting).
