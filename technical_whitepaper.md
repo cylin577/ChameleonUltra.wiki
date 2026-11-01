@@ -53,6 +53,7 @@ Rows marked **Phreakbyte** differ from upstream `RfidResearchGroup/ChameleonUltr
 | MIFARE Classic Mini/1K/2K/4K (4B/7B) | ISO14443A/106 kbit/s |                 Support | Support                   |                Support                 |                                          |
 | MIFARE DESFire EV1             | ISO14443A High rate  |       Only supported Low rate | Only supported Low rate   |                Support                 | Phreakbyte: 2K/4K/8K slot types          |
 | MIFARE DESFire EV2             | ISO14443A High rate  |       Only supported Low rate | Only supported Low rate   |                Support                 | Phreakbyte: 2K/4K/8K slot types          |
+| MIFARE DESFire EV3             | ISO14443A High rate  |       Only supported Low rate | Only supported Low rate   |                Support                 | Phreakbyte: 2K/4K/8K slot types          |
 | MIFARE Plus (SL1, SL3)         | ISO14443A High rate  |       Only supported Low rate | Only supported Low rate   |                Support                 | Phreakbyte: S2K/S4K; SL0→SL3 personalization (`hf mfplus`) |
 | SEOS                           | ISO14443A High rate  |       Only supported Low rate | Only supported Low rate   |                Support                 | `hf seos eload/eview/keys`               |
 | ST25TA                         | ISO14443A/106 kbit/s |                       Support | Support                   |                Support                 | Phreakbyte: `hf st25ta`                  |
@@ -68,7 +69,7 @@ Rows marked **Phreakbyte** differ from upstream `RfidResearchGroup/ChameleonUltr
 | MIFARE Ultralight Ev1           | ISO14443A/106 kbit/s |                                      Support | Support                                      |                Support                 |                                            |
 | MIFARE Ultralight C             | ISO14443A/106 kbit/s |                                      Support | Support                                      |                Support                 | Phreakbyte: detect, key gen (`hf mfu ulcg`) |
 | MIFARE Classic 1K/2K/4K (4B/7B) | ISO14443A/106 kbit/s |                                      Support | Support                                      |                Support                 |                                            |
-| MIFARE DESFire EV1/EV2          | ISO14443A High rate  | Supports low rates, or possibly higher rates | Supports low rates, or possibly higher rates |                Support                 | Phreakbyte: `hf des` (info, readerauth, chk, bruteaid, signature) |
+| MIFARE DESFire EV1/EV2/EV3      | ISO14443A High rate  | Supports low rates, or possibly higher rates | Supports low rates, or possibly higher rates |                Support                 | Phreakbyte: `hf des` (info, readerauth, chk, bruteaid, signature) |
 | MIFARE Plus                     | ISO14443A High rate  | Supports low rates, or possibly higher rates | Supports low rates, or possibly higher rates |                Support                 | Phreakbyte: `hf mfplus` (info, WritePerso, CommitPerso) |
 | ST25TA                          | ISO14443A/106 kbit/s |                                      Support | Support                                      |                Support                 | Phreakbyte: `hf st25ta info`               |
 
@@ -91,7 +92,7 @@ Rows marked **Phreakbyte** differ from upstream `RfidResearchGroup/ChameleonUltr
 | HID Prox                        |      FSK      |                       Support | Support                   |                Support                 |                                               |
 | Indala                          |      PSK      |                       Support | Support                   |                Support                 | Phreakbyte: 64-bit PSK1 (`lf indala econfig`) |
 | IDTECK                          |      PSK      |                       Support | Support                   |                Support                 | Phreakbyte: `lf idteck econfig`               |
-| FDX-B                           |      ASK      |                       Support | Support                   |          Not yet implemented           | Phreakbyte: read/write/clone only (`lf fdxb`) |
+| FDX-B                           |      ASK      |                       Support | Support                   |                Support                 | Phreakbyte: `lf fdxb econfig`, 134.2 kHz timing (host-tested, not yet verified on a reader) |
 | Paradox                         |      FSK      |                       Support | Support                   |          Not yet implemented           |                                               |
 | Keri                            |      PSK      |                       Support | Support                   |          Not yet implemented           |                                               |
 | AWD                             |      FSK      |                       Support | Support                   |          Not yet implemented           |                                               |
