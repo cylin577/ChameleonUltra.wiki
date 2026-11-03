@@ -68,6 +68,7 @@ Full feature map: [Differences from Upstream](Differences-from-Upstream).
 - [Getting Started](Getting-Started) — install, build, connect, first commands.
 - [Standalone Modes](Standalone-Modes) — what runs with no host attached, and how to arm it.
 - [Logic Analyser](Logic-Analyser) — `hw logic`: RC522/field-LED trace, plots and VCD export. Ultra only.
+- [LED States](LED-States) — every LED combination: colours, animations, DFU blink, standalone feedback.
 - [GDB Gateway](GDB-Gateway) — memory/flash access and real hardware breakpoints over GDB's remote protocol, from USB, BLE, or a browser.
 - [Web Console](Web-Console) — the browser-based device console at sec1.dk/phreakbyte.html.
 - [Building & Flashing](Building-and-Flashing) — build from source, the UF2/DFU flash paths, reverting to stock.

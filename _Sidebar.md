@@ -4,6 +4,7 @@
 - [Getting Started](Getting-Started)
 - [Standalone Modes](Standalone-Modes)
 - [Logic Analyser](Logic-Analyser)
+- [LED States](LED-States)
 - [GDB Gateway](GDB-Gateway)
 - [Web Console](Web-Console)
 - [Building & Flashing](Building-and-Flashing)

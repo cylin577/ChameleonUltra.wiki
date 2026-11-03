@@ -90,6 +90,9 @@ so rebind it when you stop using standalone modes.
 | Red double-flash | Refused — mode needs `--opt-in`. |
 | Brief mode-colour wave | A long operation started/finished. |
 
+Full cross-reference of every LED combination (boot, wake, USB, DFU,
+hibernation, per-mode hues): [LED States](LED-States).
+
 ## Enabling modes at build time
 
 Every mode is opt-in at build time. Either:
