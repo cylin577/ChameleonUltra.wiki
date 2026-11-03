@@ -29,12 +29,14 @@ then switch tabs freely.
 
 The console covers device/slot management, HF14A/MF1, LF, MF0/NTAG, DESFire,
 EMV, the standalone-mode menu, and a CLI-grammar terminal — roughly 90 of the
-~217 commands in the full Python CLI, organized into tabs:
+the 218 commands in the full Python CLI, organized into tabs:
 
 - **Standalone** — device control, the standalone-mode workflow (arm,
   trigger, results) for the modes wired into the page.
 - **Device** — identity/status, mode, BLE name & pairing, behaviour,
-  settings & power, button actions, debug log, flash diagnostics.
+  settings & power, button actions (incl. standalone-bind functions) and
+  multi-tap (tap counts 1–5 per button, threshold 50–1000 ms, 10 ms steps;
+  requires firmware v2.9.0+), debug log, flash diagnostics.
 - **Slots** — slot overview, active slot, type & enable, nickname.
 - **HF14A / MF1** — field & scan, anticollision config, one-block
   auth/read/write, key-dictionary attack, live reader-side auth trace,

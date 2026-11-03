@@ -8,7 +8,7 @@ results to flash for you to pull back later.
 This page is a quick-reference map. The full, authoritative write-up for every
 mode — exact config flags, button chords, LED meanings, and worked examples —
 lives in-repo:
-[standalone_modes/standalone-modes.md](https://github.com/nieldk/chameleonultra/blob/main/firmware/application/src/standalone_modes/standalone-modes.md).
+[standalone_modes/standalone-modes.md](https://github.com/cylin577/ChameleonUltra/blob/main/firmware/application/src/standalone_modes/standalone-modes.md).
 
 ## The pattern every mode follows
 
@@ -52,6 +52,33 @@ safe by default.
 | **Both, long** | Arm ⇄ disarm. |
 | **Both, very-long** | Discard all stored results for this mode. |
 
+### Single-button alternative (clones, or if A+B resets the device)
+
+On some clones pressing A and B together triggers a hardware reset, so the
+chords above can't be used. Each chord action can instead be bound to one
+button with `hw settings btnpress` — short and long press of A and B are set
+separately:
+
+| Function | Same as | Use |
+|----------|---------|-----|
+| `STANDALONE_TOGGLE` | A+B long | arm / disarm |
+| `STANDALONE_ACTION` | A+B short | run the armed mode |
+| `STANDALONE_CLEAR`  | A+B very long | discard stored results |
+| `STANDALONE_DISARM` | (disarm only) | disarm |
+
+Example — keep the slot buttons as-is and put the standalone actions on the
+long presses:
+
+```
+hw settings btnpress -a -l -f STANDALONE_TOGGLE   # A long: arm / disarm
+hw settings btnpress -b -l -f STANDALONE_ACTION   # B long: run
+hw settings store
+```
+
+The functions do nothing while no standalone mode is selected. A button bound
+to one of them no longer does its previous job (slot cycling, battery, clone),
+so rebind it when you stop using standalone modes.
+
 ## LED feedback
 
 | Pattern | Meaning |
@@ -72,10 +99,25 @@ STANDALONE_AUTHTRACE=1 ./build.sh     # one-off override for a single build
 ```
 
 or copy
-[`firmware/standalone_modes.mk.sample`](https://github.com/nieldk/chameleonultra/blob/main/firmware/standalone_modes.mk.sample)
+[`firmware/standalone_modes.mk.sample`](https://github.com/cylin577/ChameleonUltra/blob/main/firmware/standalone_modes.mk.sample)
 to `firmware/standalone_modes.mk` (gitignored) and uncomment the ones you
 want — every `./build.sh` picks it up automatically from then on. Full
 mechanics in
-[`CONTRIBUTING STANDALONE.md`](https://github.com/nieldk/chameleonultra/blob/main/firmware/application/src/standalone_modes/CONTRIBUTING%20STANDALONE.md).
+[`CONTRIBUTING STANDALONE.md`](https://github.com/cylin577/ChameleonUltra/blob/main/firmware/application/src/standalone_modes/CONTRIBUTING%20STANDALONE.md).
 
 `gdb_gateway` has two extra tuning flags — see [GDB Gateway](GDB-Gateway).
+
+### Prebuilt standalone images
+
+Releases attach `ultra-standalone-*` / `lite-standalone-*` images alongside the
+regular ones. They are a RAM-fitted subset, not every mode — build your own if
+you need something else:
+
+- **Ultra standalone:** `authtrace`, `emultrace`, `slot-cycle`, `nfc-canary`,
+  `hf14a-tap-sniff`, `read_replay`, `u2f`
+- **Lite standalone:** `emultrace`, `slot-cycle`, `nfc-canary`, `gdb_gateway`,
+  `u2f`
+
+(Dropped for RAM: ultra — `relay`, `autoclone`, `dict-check`, `gdb_gateway`;
+lite — `authtrace`, `hf14a-tap-sniff`, `autoclone`, `dict-check`, `read_replay`,
+`relay`.) Latest images: [releases](https://github.com/cylin577/ChameleonUltra/releases).

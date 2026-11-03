@@ -8,14 +8,15 @@ iteration. It's a standalone project with its own roadmap, derived from
 and licensed GPLv3.
 
 - **Hardware:** ChameleonUltra / ChameleonLite (unmodified)
-- **Repo:** [nieldk/chameleonultra](https://github.com/nieldk/chameleonultra)
+- **Repo:** [cylin577/ChameleonUltra](https://github.com/cylin577/ChameleonUltra) (this wiki's repo)
+- **Upstream of this fork:** [nieldk/ChameleonUltra](https://github.com/nieldk/ChameleonUltra)
 - **Live web console:** <https://sec1.dk/phreakbyte.html>
 
 > **Legal / responsible use:** this firmware emulates and analyzes
 > contactless card protocols for security research, interoperability
 > testing and development. Only use it on cards and systems you own or are
 > explicitly authorized to test. See
-> [Legal / responsible use](https://github.com/nieldk/chameleonultra#legal--responsible-use)
+> [Legal / responsible use](https://github.com/cylin577/ChameleonUltra#legal--responsible-use)
 > in the main README.
 
 ## Why Phreakbyte exists
@@ -37,6 +38,7 @@ upstream, so existing tooling (e.g. ChameleonUltraGUI) keeps working.
 | **Stock-compatible** | The bootloader lives at the stock address and still speaks stock serial/BLE DFU as well as UF2 — stock firmware installs straight through it, no bootloader swap needed. |
 | **Native cross-platform BLE** | The desktop CLI connects over BLE (Nordic UART) as well as USB, on every OS. |
 | **Standalone modes** | Run captures and actions with no host attached — auth-trace, auto-clone, emulation sniffing, a BLE relay, a FIDO U2F/CTAP2 authenticator, an `hw gdb` memory/flash/breakpoint gateway, and more. See [Standalone Modes](Standalone-Modes). |
+| **HF logic analyser** | `hw logic` — timestamped RC522 chip-select / field-LED edges plus an RC522 register log with values, plotted or exported as VCD. Ultra only. See [Logic Analyser](Logic-Analyser). |
 | **Browser console** | A full device console that runs entirely in the browser over Web Bluetooth — no install. See [Web Console](Web-Console). |
 
 Full feature map: [Differences from Upstream](Differences-from-Upstream).
@@ -56,7 +58,7 @@ Full feature map: [Differences from Upstream](Differences-from-Upstream).
 
 - **Firmware & client source:** this repo, `firmware/` and `software/script/`.
 - **In-repo docs** (kept in sync with the code, linked from the pages here):
-  [docs/README.md](https://github.com/nieldk/chameleonultra/blob/main/docs/README.md).
+  [docs/README.md](https://github.com/cylin577/ChameleonUltra/blob/main/docs/README.md).
 - **Upstream general usage** (protocol coverage, card types, base CLI):
   [RfidResearchGroup/ChameleonUltra wiki](https://github.com/RfidResearchGroup/ChameleonUltra/wiki)
   — this wiki only covers what's specific to Phreakbyte.
@@ -65,9 +67,10 @@ Full feature map: [Differences from Upstream](Differences-from-Upstream).
 
 - [Getting Started](Getting-Started) — install, build, connect, first commands.
 - [Standalone Modes](Standalone-Modes) — what runs with no host attached, and how to arm it.
+- [Logic Analyser](Logic-Analyser) — `hw logic`: RC522/field-LED trace, plots and VCD export. Ultra only.
 - [GDB Gateway](GDB-Gateway) — memory/flash access and real hardware breakpoints over GDB's remote protocol, from USB, BLE, or a browser.
 - [Web Console](Web-Console) — the browser-based device console at sec1.dk/phreakbyte.html.
 - [Building & Flashing](Building-and-Flashing) — build from source, the UF2/DFU flash paths, reverting to stock.
 - [Differences from Upstream](Differences-from-Upstream) — the full feature map vs. RRG upstream, and vs. Proxmark3.
-- [Command Reference](https://github.com/nieldk/chameleonultra/blob/main/docs/command.md) — every CLI command, auto-generated from the parser.
+- [Command Reference](https://github.com/cylin577/ChameleonUltra/blob/main/docs/command.md) — every CLI command, auto-generated from the parser.
 - [FAQ / Troubleshooting](FAQ-and-Troubleshooting).

@@ -16,6 +16,21 @@ Every mode is excluded at build time by default. If `standalone set-mode
 or rebuild with that mode's flag set. See
 [Standalone Modes § Enabling modes at build time](Standalone-Modes#enabling-modes-at-build-time).
 
+## The prebuilt standalone image is missing a mode
+
+Release images ship only a RAM-fitted subset — Ultra: `authtrace`, `emultrace`,
+`slot-cycle`, `nfc-canary`, `hf14a-tap-sniff`, `read_replay`, `u2f`; Lite:
+`emultrace`, `slot-cycle`, `nfc-canary`, `gdb_gateway`, `u2f`. Anything else
+needs your own build — see
+[Standalone Modes § Prebuilt standalone images](Standalone-Modes#prebuilt-standalone-images).
+
+## My button's short-press function doesn't fire on one press
+
+Multi-tap may be configured: a short-press function runs only after the
+configured number of taps (1–5, default 1) with up to `threshold_ms` between
+taps. Check `hw settings multitap` (or the Device tab in the web console) and
+set taps back to `single` to restore one-press behaviour.
+
 ## A write-capable standalone mode refuses to arm
 
 `autoclone`, `read_replay`, and `gdb_gateway` write to a target card, slot,
@@ -44,13 +59,13 @@ the timeout.
 ## I bricked the device / it won't boot
 
 Start at
-[RECOVERING-A-BRICKED-DEVICE.md](https://github.com/nieldk/chameleonultra/blob/main/docs/RECOVERING-A-BRICKED-DEVICE.md).
+[RECOVERING-A-BRICKED-DEVICE.md](https://github.com/cylin577/ChameleonUltra/blob/main/docs/RECOVERING-A-BRICKED-DEVICE.md).
 You don't need to re-flash the bootloader to recover to stock — see
 [Building & Flashing § Reverting to stock](Building-and-Flashing#reverting-to-stock).
 
 ## Where's the full command list?
 
-[docs/command.md](https://github.com/nieldk/chameleonultra/blob/main/docs/command.md)
+[docs/command.md](https://github.com/cylin577/ChameleonUltra/blob/main/docs/command.md)
 — auto-generated from the live CLI parser, every flag and default included.
 
 ## I have a question this wiki doesn't answer
@@ -58,4 +73,4 @@ You don't need to re-flash the bootloader to recover to stock — see
 For general ChameleonUltra usage (not fork-specific), check the
 [upstream wiki](https://github.com/RfidResearchGroup/ChameleonUltra/wiki)
 first. Otherwise, open an issue on
-[nieldk/chameleonultra](https://github.com/nieldk/chameleonultra).
+[cylin577/ChameleonUltra](https://github.com/cylin577/ChameleonUltra).

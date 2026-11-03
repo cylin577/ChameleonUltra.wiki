@@ -10,7 +10,7 @@ with **no SWD probe and no wires**.
 Source: `firmware/application/src/standalone_modes/mode_gdb_gateway.c` and
 `firmware/application/src/utils/gdb_rsp.c`. The full, line-level writeup —
 monitor commands, the flash write window, build flags — lives in-repo:
-[standalone-modes.md § gdb_gateway](https://github.com/nieldk/chameleonultra/blob/main/firmware/application/src/standalone_modes/standalone-modes.md#gdb_gateway--gdb-memoryflash-gateway-over-usb-or-ble-lite--ultra).
+[standalone-modes.md § gdb_gateway](https://github.com/cylin577/ChameleonUltra/blob/main/firmware/application/src/standalone_modes/standalone-modes.md#gdb_gateway--gdb-memoryflash-gateway-over-usb-or-ble-lite--ultra).
 This page covers the same ground with the practical workflow up front.
 
 ## What you get

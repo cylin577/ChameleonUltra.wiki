@@ -3,9 +3,13 @@
 ## 1. Install the firmware
 
 **Prebuilt UF2 (recommended):** follow
-[UF2_INSTALL.md](https://github.com/nieldk/chameleonultra/blob/main/firmware/tools/UF2_INSTALL.md).
+[UF2_INSTALL.md](https://github.com/cylin577/ChameleonUltra/blob/main/firmware/tools/UF2_INSTALL.md).
 Short version: put the device into the bootloader, then drag the `.uf2` file
-onto the `CHAMELEON` mass-storage drive that appears.
+onto the `CHAMELEON` mass-storage drive that appears. [Releases](https://github.com/cylin577/ChameleonUltra/releases)
+ship both the regular images and `ultra-/lite-standalone-*` variants (a RAM-fitted
+subset of standalone modes prebuilt), plus `dfu-bl`/`dfu-full` first-install
+and `fullimage` SWD images — see
+[Building & Flashing § Prebuilt releases](Building-and-Flashing#prebuilt-releases).
 
 **Build from source:**
 
@@ -58,11 +62,13 @@ and pick your device. See [Web Console](Web-Console) for a full tour.
   their status.
 - `slot list` — the 8 HF + 8 LF emulation slots.
 - `hf 14a scan` — read whatever card is on the antenna.
+- `hw logic capture field_led --ms 500 --plot` — see the field LED (and
+  RC522 traffic) over time, Ultra only. See [Logic Analyser](Logic-Analyser).
 
 ## 4. Where to go next
 
 - Running something with no host attached → [Standalone Modes](Standalone-Modes).
 - Debugging the firmware itself (memory/flash access, hardware breakpoints,
   disassembly) → [GDB Gateway](GDB-Gateway).
-- Full command list → [docs/command.md](https://github.com/nieldk/chameleonultra/blob/main/docs/command.md).
+- Full command list → [docs/command.md](https://github.com/cylin577/ChameleonUltra/blob/main/docs/command.md).
 - Something not matching this page → [FAQ / Troubleshooting](FAQ-and-Troubleshooting).

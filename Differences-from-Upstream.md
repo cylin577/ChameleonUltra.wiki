@@ -19,11 +19,14 @@ this page and wiki only cover what's **specific to Phreakbyte**.
 | **GDB gateway** | Memory/flash access and real hardware breakpoints over GDB's remote protocol, no SWD. See [GDB Gateway](GDB-Gateway). |
 | **Browser console** | A full device console running entirely in the browser over Web Bluetooth. See [Web Console](Web-Console). |
 | **HF-14A sniffing + relay** | Passive tap sniff, active sniff with Proxmark3 `.trace` export/import, and a two-device BLE relay standalone mode. |
-| **LF FDX-B (134.2 kHz)** | Animal-tag read/write, plus a broader T55xx toolset (detect/read/write/wipe/dump/restore/chk/bruteforce/config/protect/recoverpw). |
-| **DFU behaviour & versioning** | Firmware downgrade prevention removed; manual (non-git-tag) versioning. See [versioning.md](https://github.com/nieldk/chameleonultra/blob/main/docs/versioning.md). |
+| **LF FDX-B (134.2 kHz)** | Animal-tag read/write, FDX-B as an emulation slot type (`lf fdxb econfig`), plus a broader T55xx toolset (detect/read/write/wipe/dump/restore/chk/bruteforce/config/protect/recoverpw). |
+| **DESFire EV3 slots** | `TAG_TYPE_DESFIRE_EV3_2K/4K/8K` emulation slot types alongside EV1/EV2; `hf des eload` labels the slot from the credential generation. |
+| **HF logic analyser** | `hw logic` — timestamped RC522 chip-select / field-LED edges plus an RC522 register log with values, plotted or exported as VCD. Ultra only. See [Logic Analyser](Logic-Analyser). |
+| **Multi-tap button actions** | A button's short-press function fires only after N taps (1–5 per button) with an adjustable inter-tap threshold (default 250 ms, 50–1000 ms) — `hw settings multitap`, also in the web console's Device tab. |
+| **DFU behaviour & versioning** | Firmware downgrade prevention removed; version string from `git describe` against `v*.*` tags. See [versioning.md](https://github.com/cylin577/ChameleonUltra/blob/main/docs/versioning.md). |
 
 Full component-by-component breakdown (files touched, what lives where):
-[fork-overview.md](https://github.com/nieldk/chameleonultra/blob/main/docs/fork-overview.md).
+[fork-overview.md](https://github.com/cylin577/ChameleonUltra/blob/main/docs/fork-overview.md).
 
 ## vs. Proxmark3
 
@@ -31,7 +34,7 @@ A detailed, per-feature parity comparison against Proxmark3 (Iceman) —
 MIFARE Classic/Plus/DESFire, Ultralight/NTAG, LF, sniffing/relaying, and
 where the RF front-end fundamentally differs (CU has no FPGA/ADC for raw
 sample-level capture) — lives at
-[phreakbyte-vs-pm3.md](https://github.com/nieldk/chameleonultra/blob/main/docs/phreakbyte-vs-pm3.md).
+[phreakbyte-vs-pm3.md](https://github.com/cylin577/ChameleonUltra/blob/main/docs/phreakbyte-vs-pm3.md).
 
 Bottom line from that doc: for everyday RFID auditing — cracking/cloning
 MIFARE Classic, emulating and key-handling DESFire/MIFARE Plus, common LF
@@ -46,4 +49,4 @@ peripheral architecture can't.
 
 Live and standalone HF14A sniffing can export to Proxmark3's `.trace` format
 for cross-tool analysis. Details:
-[hf14a-sniff-pm3-trace.md](https://github.com/nieldk/chameleonultra/blob/main/docs/hf14a-sniff-pm3-trace.md).
+[hf14a-sniff-pm3-trace.md](https://github.com/cylin577/ChameleonUltra/blob/main/docs/hf14a-sniff-pm3-trace.md).
