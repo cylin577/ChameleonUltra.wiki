@@ -229,7 +229,45 @@ the hue encodes DFU state (`dfu_observer`, bootloader/main.c):
 Times come from `nrfx_systick_test(..., 250000 / 150000 / 50000)` in
 microseconds. Other slot LEDs and the field LED are unused by the DFU path.
 
-## 8 · Quirks and footguns
+## 8 · The watchdog bark (app hung) — red strobe, then dead
+
+`bl_egg_play()` (bootloader/src/bl_egg.c) is the LED sequence you get when
+the app never comes back normally. Two triggers:
+
+1. **Watchdog reset** — the bootloader started a 10 s watchdog just before
+   jumping to the app (`bl_recovery_arm_wdt()`); if the app hangs/crashes it
+   fires and the bootloader sees `RESETREAS_DOG` (`bl_recovery_wdt_reset_consume()`).
+2. **Button B (`BUTTON_1`) held at boot** — the legacy recovery entry.
+
+Sequence (all 8 slot LEDs, current-managed in halves):
+
+1. **2× red comet sweep** — one LED at a time, left→right, then right→left.
+2. **3× red "bark"** — odd LEDs (`0x55`, incl. LED_1) light 80 ms, then even
+   LEDs (`0xAA`, incl. LED_8) light 80 ms, then all off 60 ms. The two
+   groups **never overlap**; the outer LEDs lead their group.
+3. **~1.2 s green pattern** — LEDs lit per the bootloader version bits
+   (`g_bl_info.version & 0xFF`).
+4. **All LEDs off — permanently** (if no USB is connected). On a watchdog
+   reset the bootloader takes it as "app hung, get ready to be reflashed"
+   (same handling as B held at boot) and waits in DFU mode forever; the
+   red/green DFU flash only runs once DFU activity begins.
+
+**Why you see it "whenever the LF board isn't connected":** with the LF
+front-end missing, the comparator input (`LF_RSSI`) floats,
+`is_lf_field_exists()` reads "field present" continuously, the app storms
+LF-emulation until the 10 s watchdog trips, the bootloader barks, and the
+device parks itself in DFU limbo — it looks shut down and never boots again
+until you plug in USB and flash it.
+
+**What to do:** plug in USB — the device enumerates as a UF2 drive (watchdog
+reset implies UF2 mode + MSC) or serial DFU (B held) — and reflash. To get the
+log of *why* it hung, read `LOG.TXT` on the UF2 drive (or `hw log` once
+booting): look for `boot:` lines and the reset reason around the hang.
+
+Note this is unrelated to the app's own LED code — `hw settings animation`
+has no effect on it.
+
+## 9 · Quirks and footguns
 
 1. **Emulation colour sticks.** Field loss does not restore slot hue — it
    stays GREEN (HF) / BLUE (LF) until the next slot switch, USB event,
@@ -250,6 +288,12 @@ microseconds. Other slot LEDs and the field LED are unused by the DFU path.
 9. **During MIFARE attacks the strip goes dark** — not off, just all
    `pin_clear()` on the anodes with hue GREEN set.
 10. **Low battery shows on LED_1 only** — the rest of the strip stays dark.
+11. **The red strobe that ends dark is the watchdog bark** — B held at boot
+    or a hung app (see §8). If it happens at every power-off with no LF
+    board attached, the app is dying on the floating LF comparator; reflash
+    over USB and report it.
+12. **Green after the red strobe is normal** — it's the bootloader version
+    pattern, not a status of the flash.
 
 ## Code pointers (for maintainers)
 
@@ -265,3 +309,5 @@ microseconds. Other slot LEDs and the field LED are unused by the DFU path.
 | `firmware/application/src/standalone_led.c` | The standalone feedback vocabulary and per-mode palette |
 | `firmware/application/src/app_standalone.c` | `transition_arm()` / `transition_disarm()` → SL_FB_ARMED / DISARMED / DENIED |
 | `firmware/bootloader/src/main.c` | `flash_led()`, `dfu_observer()` — DFU LED pair |
+| `firmware/bootloader/src/bl_egg.c` | `bl_egg_play()` — the watchdog bark / B-at-boot red strobe |
+| `firmware/bootloader/src/bl_recovery.c` | `bl_recovery_arm_wdt()`, `bl_recovery_wdt_reset_consume()` |
