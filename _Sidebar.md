@@ -11,6 +11,14 @@
 - [Command Reference](https://github.com/cylin577/ChameleonUltra/blob/main/docs/command.md)
 - [FAQ / Troubleshooting](FAQ-and-Troubleshooting)
 
+**Upstream guide (mirrored)**
+
+- [Quickstart](quickstart) · [CLI](cli) · [GUIs](gui)
+- [ChameleonUltraGUI](chameleonultragui) · [MTools BLE](mtoolsble)
+- [Firmware](firmware) · [Hardware](hardware) · [Troubleshooting](troubleshooting)
+- [Development](development) · [SDKs](sdk) · [Protocol](protocol)
+- [FAQ (upstream)](faq) · [Modding](modding)
+
 ---
 [Fork repo](https://github.com/cylin577/ChameleonUltra) ·
 [sec1.dk](https://sec1.dk)

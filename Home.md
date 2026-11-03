@@ -60,8 +60,8 @@ Full feature map: [Differences from Upstream](Differences-from-Upstream).
 - **In-repo docs** (kept in sync with the code, linked from the pages here):
   [docs/README.md](https://github.com/cylin577/ChameleonUltra/blob/main/docs/README.md).
 - **Upstream general usage** (protocol coverage, card types, base CLI):
-  [RfidResearchGroup/ChameleonUltra wiki](https://github.com/RfidResearchGroup/ChameleonUltra/wiki)
-  — this wiki only covers what's specific to Phreakbyte.
+  mirrored locally below — see [The stock ChameleonUltra guide](#the-stock-chameleonultra-guide-mirrored).
+  Upstream source: [RfidResearchGroup/ChameleonUltra wiki](https://github.com/RfidResearchGroup/ChameleonUltra/wiki).
 
 ## Pages in this wiki
 
@@ -74,3 +74,22 @@ Full feature map: [Differences from Upstream](Differences-from-Upstream).
 - [Differences from Upstream](Differences-from-Upstream) — the full feature map vs. RRG upstream, and vs. Proxmark3.
 - [Command Reference](https://github.com/cylin577/ChameleonUltra/blob/main/docs/command.md) — every CLI command, auto-generated from the parser.
 - [FAQ / Troubleshooting](FAQ-and-Troubleshooting).
+
+## The stock ChameleonUltra guide (mirrored)
+
+The pages below are a snapshot of the upstream
+[RfidResearchGroup wiki](https://github.com/RfidResearchGroup/ChameleonUltra/wiki)
+(itself auto-generated from
+[ChameleonUltraDocs](https://github.com/RfidResearchGroup/ChameleonUltraDocs)),
+vendored here so this wiki is self-contained. They document **stock**
+ChameleonUltra behaviour; where Phreakbyte differs, the pages above win.
+Upstream may have moved ahead — check the RRG wiki if something here looks
+stale. The fork-annotated [whitepaper](technical_whitepaper) is the one
+mirrored page that has been edited for this fork.
+
+- [Quickstart](quickstart) · [CLI](cli) · [GUIs](gui) ·
+  [ChameleonUltraGUI](chameleonultragui) · [MTools BLE](mtoolsble)
+- [Firmware](firmware) · [Hardware](hardware) ·
+  [Troubleshooting](troubleshooting)
+- [Development](development) · [SDKs](sdk) · [Protocol](protocol)
+- [FAQ (upstream)](faq) · [Modding](modding)
