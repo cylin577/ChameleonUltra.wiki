@@ -45,11 +45,16 @@ Full flash-map and write-window details:
 ### Full flash: bootloader + app (no SD step)
 
 ```bash
-hw bl push -y firmware/objects/bootloader-fork.bin
+mkdir -p /tmp/cu && unzip -o ultra-dfu-bl.zip bootloader.bin -d /tmp/cu && unzip -o ultra-dfu-app.zip application.bin -d /tmp/cu
+hw bl push -y /tmp/cu/bootloader.bin
 # wait ~5s
 hw connect
-hw flash firmware/objects/application.bin
+hw flash /tmp/cu/application.bin
 ```
+
+If you built locally with `./build.sh`, use `firmware/objects/bootloader.hex` and `firmware/objects/application.hex` instead — both commands accept `.hex` directly.
+
+Download `ultra-dfu-bl.zip` and `ultra-dfu-app.zip` from the nightly release, extract the `.bin` files, then use the commands above; local-build users can pass `firmware/objects/bootloader.hex` and `firmware/objects/application.hex` instead.
 
 Before skipping the SoftDevice, confirm the package SD matches the device's SoftDevice (this release uses S140 7.2.0, FWID `0x0100`). If the signed full ZIP is refused or DFU reports `0x0C`, use the two raw-image stages above instead. `hw bl push` has no power-loss journaling: keep power connected until the device resets.
 
