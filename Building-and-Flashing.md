@@ -42,6 +42,19 @@ other workflows:
 Full flash-map and write-window details:
 [flashing-and-bootloader.md](https://github.com/cylin577/ChameleonUltra/blob/main/docs/flashing-and-bootloader.md).
 
+### Full flash: bootloader + app (no SD step)
+
+```bash
+hw bl push -y firmware/objects/bootloader-fork.bin
+# wait ~5s
+hw connect
+hw flash firmware/objects/application.bin
+```
+
+No SD step: release SD is byte-identical to S140 7.2.0 already on device. Signed `ultra-dfu-full.zip` is not one-shot here (CLI refuses multi-image packages and/or DFU fails 0x0C). `hw bl push` has no power-loss journaling: do not touch the cable until device resets.
+
+See `docs/flashing-and-bootloader.md` in the repo for the canonical version.
+
 ### Flash map
 
 ```
