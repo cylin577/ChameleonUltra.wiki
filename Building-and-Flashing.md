@@ -51,7 +51,7 @@ hw connect
 hw flash firmware/objects/application.bin
 ```
 
-Validated on this unit only: the release SD matches the S140 7.2.0 already present (FWID `0x0100`). Check your device's SoftDevice before skipping the SD. In this validated case, signed `ultra-dfu-full.zip` was not one-shot (CLI refused multi-image packages and/or DFU failed 0x0C). `hw bl push` has no power-loss journaling: do not touch the cable until device resets.
+Before skipping the SoftDevice, confirm the package SD matches the device's SoftDevice (this release uses S140 7.2.0, FWID `0x0100`). If the signed full ZIP is refused or DFU reports `0x0C`, use the two raw-image stages above instead. `hw bl push` has no power-loss journaling: keep power connected until the device resets.
 
 See `docs/flashing-and-bootloader.md` in the repo for the canonical version.
 
