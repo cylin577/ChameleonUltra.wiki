@@ -52,6 +52,8 @@ hw flash /tmp/cu/application.bin
 # Local build instead: firmware/objects/bootloader.hex and firmware/objects/application.hex (both accept .hex directly).
 ```
 
+`hw download` fetches the latest published release by default; `--tag nightly` pulls the prerelease build instead.
+
 Before skipping the SoftDevice, confirm the package SD matches the device's SoftDevice (this release uses S140 7.2.0, FWID `0x0100`). If the signed full ZIP is refused or DFU reports `0x0C`, use the two raw-image stages above instead. `hw bl push` has no power-loss journaling: keep power connected until the device resets.
 
 See `docs/flashing-and-bootloader.md` in the repo for the canonical version.
