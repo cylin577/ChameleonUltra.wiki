@@ -217,13 +217,37 @@ Until a key/cert are provisioned, CTAP1 `REGISTER` output is not a usable creden
 
 ---
 
-## User presence & the ACTION button
+## User presence & the buttons
 
-The physical button bound to `STANDALONE_ACTION` is the **only** user-presence gesture.
+**When the u2f mode is armed, pressing either button A or B (short press) grants
+user presence automatically — no button binding required.** You will see a green
+triple-flash confirming the grant. The grant lasts 5 seconds and is consumed by
+one CTAP2 operation.
 
-1. Press the ACTION button (blue LED flash = grant accepted).
-2. Within 5 seconds, send the CTAP2 `MakeCredential` or `GetAssertion` request.
-3. The grant is consumed by that one operation.
+You can also bind `STANDALONE_ACTION` to a button for the traditional flow:
+
+```sh
+hw settings btnpress -b -s -f STANDALONE_ACTION
+hw settings store
+```
+
+Then pressing that button grants UP the same way.
+
+### Correct flow for NFC / iPhone
+
+1. Device shows solid blue (armed)
+2. Press **either button A or B** (short press) → green triple-flash
+3. **Within 5 seconds**, tap the iPhone to the device
+4. iPhone shows the WebAuthn prompt → complete the ceremony
+
+### Correct flow for host CLI
+
+1. Device shows solid blue (armed)
+2. Press **either button A or B** (short press) → green triple-flash
+3. **Within 5 seconds**, run the CTAP2 command:
+   ```sh
+   hw u2f ctap --cmd make-credential --rp-id example.com --client-data-hash <64 hex>
+   ```
 
 `authenticatorGetInfo` does not require user presence.
 
@@ -274,6 +298,7 @@ request encoders. It does not replace hardware interoperability testing.
 3. **Bind** the ACTION button: `hw settings btnpress -b -s -f STANDALONE_ACTION && hw settings store`
 4. **Arm**: `standalone set-mode u2f` then press TOGGLE (blue LED sweep → solid).
 5. **Test GetInfo**: `hw u2f get-info` — you should see the transports array listing `usb`, `nfc`, `ble` (or a subset if a transport failed).
-6. **Register a credential**: press ACTION (green flash), then within 5 seconds run `hw u2f ctap --cmd make-credential --rp-id example.com --client-data-hash <64 hex>`.
-7. **Assert**: press ACTION again, then `hw u2f ctap --cmd get-assertion --rp-id example.com --client-data-hash <64 hex> --cred-id <handle from step 6>`.
-8. **NFC**: present the device to an Android phone on webauthn.io (Chrome) or use a PC/SC reader with `python3 firmware/tools/u2f_nfc_test.py`.
+6. **Register a credential**: press **either button A or B** (green triple-flash), then within 5 seconds run `hw u2f ctap --cmd make-credential --rp-id example.com --client-data-hash <64 hex>`.
+7. **Assert**: press **either button A or B** again (green triple-flash), then `hw u2f ctap --cmd get-assertion --rp-id example.com --client-data-hash <64 hex> --cred-id <handle from step 6>`.
+8. **NFC / iPhone**: press **either button A or B** (green triple-flash), then within 5 seconds tap the iPhone to the top edge of the device.
+9. **PC/SC**: present the device to an Android phone on webauthn.io (Chrome) or use a PC/SC reader with `python3 firmware/tools/u2f_nfc_test.py`.

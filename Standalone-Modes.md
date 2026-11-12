@@ -526,8 +526,10 @@ hw u2f set-attestation -k att.key -c att.crt   # stored in FDS
 ```
 
 **Build:** `STANDALONE_U2F=1` + micro-ecc vendored into `src/crypto/micro-ecc/`.
-**Buttons:** TOGGLE = arm/disarm; ACTION = physical user-presence gesture
-(green flash = grant accepted). No `--opt-in` needed.
+**Buttons:** TOGGLE = arm/disarm. When armed, **either button A or B
+(short press) grants user presence automatically** (green triple-flash) — no
+binding required. You can also bind `STANDALONE_ACTION` to a button for the
+traditional flow. No `--opt-in` needed.
 **Config:** none. **Produces no results.**
 
 ---
