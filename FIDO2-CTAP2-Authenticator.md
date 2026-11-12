@@ -220,9 +220,18 @@ Until a key/cert are provisioned, CTAP1 `REGISTER` output is not a usable creden
 ## User presence & the buttons
 
 **When the u2f mode is armed, pressing either button A or B (short press) grants
-user presence automatically — no button binding required.** You will see a green
-triple-flash confirming the grant. The grant lasts 5 seconds and is consumed by
-one CTAP2 operation.
+user presence automatically — no button binding required.** The LED changes color
+to indicate the state:
+
+| LED color | Meaning |
+|-----------|---------|
+| **Blue** (solid) | Armed, idle — waiting for button press |
+| **Purple** (solid) | User presence granted (5 s window) — tap or send command now |
+| **Yellow** (solid) | Processing (registering / authenticating) |
+| **Blue** (solid) | Done — back to idle |
+
+The grant lasts 5 seconds and is consumed by one CTAP2 operation. A **long press**
+on A or B disarms the mode (no binding required).
 
 You can also bind `STANDALONE_ACTION` to a button for the traditional flow:
 
