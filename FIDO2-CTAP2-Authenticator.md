@@ -229,6 +229,7 @@ to indicate the state:
 | **Purple** (solid) | User presence granted (5 s window) — tap or send command now |
 | **Yellow** (solid) | Processing (registering / authenticating) |
 | **Green** (breathing wave, ~1 s) | Success — operation completed |
+| **Red** (solid, ~1 s) | Error — CTAP2 operation failed |
 | **Blue** (solid) | Done — back to idle |
 
 The grant lasts 5 seconds and is consumed by one CTAP2 operation. A **long press**
