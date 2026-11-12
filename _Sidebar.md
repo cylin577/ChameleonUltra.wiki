@@ -3,6 +3,7 @@
 - [Home](Home)
 - [Getting Started](Getting-Started)
 - [Standalone Modes](Standalone-Modes)
+- [FIDO2 / CTAP2 Authenticator](FIDO2-CTAP2-Authenticator)
 - [Logic Analyser](Logic-Analyser)
 - [LED States](LED-States)
 - [GDB Gateway](GDB-Gateway)

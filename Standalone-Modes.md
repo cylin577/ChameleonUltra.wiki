@@ -1,6 +1,6 @@
 # Standalone Modes
 
-Standalone modes let the ChameleonUltra work **without a host** ,  no laptop, no
+Standalone modes let the ChameleonUltra work **without a host**, no laptop, no
 app, just the device and its buttons. You configure a mode over the CLI
 once, **arm** it, then walk away. The device runs the mode on button presses,
 saves results to flash, and you pull them back at the bench later.
@@ -70,7 +70,7 @@ rebind it when you stop using standalone modes.
 
 ## LED feedback (all modes)
 
-The slot LEDs signal state and confirm each action landed ,  watch them before
+The slot LEDs signal state and confirm each action landed, watch them before
 you walk away:
 
 | LED pattern | Meaning |
@@ -79,12 +79,12 @@ you walk away:
 | Reverse sweep → **all off** | Disarmed. |
 | **Green triple-flash** | Action succeeded (a capture landed). |
 | **Red triple-flash** | Action failed. |
-| **Red double-flash** | Refused ,  mode needs `--opt-in`. |
+| **Red double-flash** | Refused, mode needs `--opt-in`. |
 | Brief mode-colour **wave** | A long operation started / finished. |
 
 ---
 
-## `authtrace` ,  reader-side auth capture  *(Ultra only)*
+## `authtrace`, reader-side auth capture *(Ultra only)*
 
 CU acts as a **reader**. Each press runs one full HF14A authentication against a
 real card and records every frame (REQA…ATS, auth, `nt`, `nr‖ar`, `at`).
@@ -94,7 +94,7 @@ standalone set-mode authtrace
 standalone config authtrace --key-type A --block 4 --key FFFFFFFFFFFF --timeout 1000
 standalone trigger                 # arm  (or: STANDALONE_TOGGLE button)
 #  → walk to the card, press the ACTION button per auth attempt (green flash = captured)
-standalone disarm                  # or STANDALONE_TOGGLE button ,  saves results
+standalone disarm                  # or STANDALONE_TOGGLE button, saves results
 standalone get-result              # pull the traces
 ```
 
@@ -105,7 +105,7 @@ standalone get-result              # pull the traces
 CLEAR = discard all sessions.
 No `--opt-in` needed (never writes target memory or slots).
 
-## `emultrace` ,  card-side auth capture  *(Lite + Ultra)*
+## `emultrace`, card-side auth capture *(Lite + Ultra)*
 
 CU emulates a **card** and captures the exchange when a real reader
 authenticates to it. A new REQA (7-bit `0x26`) arriving mid-capture marks a
@@ -116,17 +116,17 @@ mfkey32v2.
 
 ```
 standalone set-mode emul-trace
-standalone trigger                 # arm ,  then present CU to the reader
+standalone trigger                 # arm, then present CU to the reader
 #  captures happen automatically as the reader authenticates
 standalone disarm
 standalone get-result
 ```
 
 **Config:** none. **Buttons:** TOGGLE = arm/disarm. Sessions commit
-automatically (on the next REQA or after the idle timeout) ,  no short-press
+automatically (on the next REQA or after the idle timeout), no short-press
 capture. **Works on Lite and Ultra** (emulation only).
 
-## `hf14a-tap-sniff` ,  passive tap  *(Ultra only)*
+## `hf14a-tap-sniff`, passive tap *(Ultra only)*
 
 CU stays **silent** and listens: NFCT captures the reader→card downlink, RC522
 captures the card→reader uplink from the shared coil. Never interferes with the
@@ -145,12 +145,12 @@ standalone get-result
 ms). **Buttons:** ACTION = capture one session · TOGGLE = arm/disarm ·
 CLEAR = discard all sessions. No `--opt-in` needed.
 
-## `nfc-canary` ,  reader tripwire  *(Lite + Ultra)*
+## `nfc-canary`, reader tripwire *(Lite + Ultra)*
 
 CU sits armed as a **bait card** and tells you when something probes it: a
 reader's field appearing, a poll, an anticollision/SELECT, or anything deeper
 (RATS, AUTH, READ, magic-card wake-ups). The **active emulation slot** is the
-bait ,  use a slot with a real HF tag, otherwise readers rarely get past
+bait, use a slot with a real HF tag, otherwise readers rarely get past
 `poll`. Nothing is written to any slot or card.
 
 ```
@@ -175,7 +175,7 @@ Within a window you get at most one **alert** per level, and only for levels
 (default `both`).
 
 **Buttons:** ACTION = send a **TEST** BLE event (green = delivered, red =
-no BLE client connected) ,  do this before walking away ·
+no BLE client connected), do this before walking away ·
 TOGGLE = arm/disarm · CLEAR = clear the log.
 
 **Notifications.** With a BLE client connected, alerts arrive as standard
@@ -209,13 +209,13 @@ Expect days, not weeks, on a battery. Unit tests for the logic:
 `make -C firmware/application/src/standalone_modes/tests` (see
 [`TESTING.md`](https://github.com/cylin577/ChameleonUltra/blob/main/firmware/application/src/standalone_modes/TESTING.md)).
 
-## `relay` ,  two-device BLE relay  *(Ultra only, needs two CUs)*
+## `relay`, two-device BLE relay *(Ultra only, needs two CUs)*
 
 A transparent Bluetooth relay between **two** ChameleonUltras. Roles are
 assigned automatically by BLE MAC: the **lower MAC becomes CARD** (NFCT, faces
 the reader), the **higher MAC becomes READER** (RC522, faces the card).
 
-**Setup ,  do this on BOTH devices:**
+**Setup, do this on BOTH devices:**
 ```
 standalone set-mode relay --opt-in    # relay requires --opt-in
 standalone config relay --timeout 3000   # --timeout is reused as the WTX window, ms (500-10000)
@@ -231,7 +231,7 @@ automatically. On connect, each device flashes green (success) and then goes
 | **Green** | READER | the real **card** | RC522 |
 
 So: put the **blue** device on the reader, the **green** device on the card. If
-the LEDs aren't blue/green solid yet, the two haven't paired ,  keep them in BLE
+the LEDs aren't blue/green solid yet, the two haven't paired, keep them in BLE
 range.
 
 Then present the devices; frames relay automatically and are recorded.
@@ -240,16 +240,16 @@ standalone disarm                     # saves the session trace
 standalone get-result
 ```
 **Buttons:** TOGGLE = arm/disarm · **CLEAR = discard results and
-restart pairing** (stops BLE, clears the trace, re-links from scratch ,  use it if
+restart pairing** (stops BLE, clears the trace, re-links from scratch, use it if
 roles didn't assign or a device dropped). Relay has no short-press action; frames
 relay automatically once paired.
-**Config flag:** `--timeout <500-10000>` ,  reused as the WTX
+**Config flag:** `--timeout <500-10000>`, reused as the WTX
 (waiting-time-extension) window in ms, tuned for BLE round-trip latency. Relay
 ignores `--block/--key-type/--key`.
 
 ### What relay can and cannot carry
 
-Relay is transparent ,  it forwards frames byte-for-byte and lets the real reader
+Relay is transparent, it forwards frames byte-for-byte and lets the real reader
 and real card do all the cryptography end to end. Whether a given card *can* be
 relayed comes down to one thing: **timing**, and whether the protocol lets the
 relay buy time to cover the Bluetooth round-trip (typically 35-80 ms).
@@ -260,13 +260,13 @@ I-block the relay sends `S(WTX)` to the reader within the first response window;
 the reader grants more time and re-opens the window; the relayed answer is sent
 when it arrives. This is the `--timeout` (WTX ms) you configure. Encrypted
 payloads (DESFire secure messaging, EMV) relay fine because they are opaque
-I-block bytes ,  the endpoints handle the crypto.
+I-block bytes, the endpoints handle the crypto.
 
 **MIFARE Classic (Crypto1 authentication): NOT relayable, by protocol.** This is
 a hard limit, not a missing feature, for two independent reasons:
 
 1. **No WTX exists at this layer.** Crypto1 auth happens over ISO 14443-**3**,
-   *before* T=CL ,  the reader never sent RATS, so it does not understand
+   *before* T=CL, the reader never sent RATS, so it does not understand
    S-blocks. Sending `S(WTX)` to a Crypto1 reader is meaningless to it; it will
    treat the auth as failed and abort. WTX is a two-party T=CL agreement, and a
    Crypto1 reader is not a party to it. Adding WTX code changes nothing the
@@ -276,7 +276,7 @@ a hard limit, not a missing feature, for two independent reasons:
    back-to-back exchanges (`nt` → `nr‖ar` → `at`), each with a fixed
    frame-delay time of microseconds to a few milliseconds and **no legal way to
    ask the reader to wait**. Without WTX, the relay falls back to widening the
-   NFCT frame-delay window to its ~77 ms hardware ceiling ,  and a BLE round-trip
+   NFCT frame-delay window to its ~77 ms hardware ceiling, and a BLE round-trip
    sits right at or beyond that for even one exchange, let alone three in a row.
 
 (There is also a lower-level obstacle: the firmware strips the encrypted parity
@@ -284,18 +284,18 @@ bits from received frames before the relay handler sees them, and Crypto1's
 parity is part of the cipher stream. But even if parity were preserved, reasons
 1 and 2 above make Crypto1 relay impossible over BLE.)
 
-This is not specific to the ChameleonUltra ,  MIFARE Classic auth is unrelayable
+This is not specific to the ChameleonUltra, MIFARE Classic auth is unrelayable
 over any high-latency link; hardware relay rigs that manage it use sub-
 millisecond wired or tuned-RF links, not Bluetooth.
 
-## `slot-cycle` ,  rotate emulation slots  *(Lite + Ultra)*
+## `slot-cycle`, rotate emulation slots *(Lite + Ultra)*
 
 Rotates the active emulation slot through a chosen set at a fixed interval. No
-RF interaction, no writes ,  the safest mode.
+RF interaction, no writes, the safest mode.
 
 ```
 standalone set-mode slot-cycle
-standalone trigger                 # arm ,  rotation begins (uses firmware defaults)
+standalone trigger                 # arm, rotation begins (uses firmware defaults)
 ```
 Defaults are sensible (all slots, start at 0, 3000 ms dwell), so you usually
 don't configure it. To override, pass the raw 6-byte config blob with `-d`
@@ -311,19 +311,19 @@ Fields (6-byte blob): `version=01`, `slot_mask` (bit N = include slot N),
 (100-60000, default 3000). **Buttons:** ACTION = advance now (resumes if
 paused) · TOGGLE = arm/disarm · CLEAR = pause/resume.
 
-## `read_replay` ,  clone a card into a slot and emulate it  *(Ultra only)*
+## `read-replay`, clone a card into a slot and emulate it *(Ultra only)*
 
 CU acts as a **reader**, scans a card, loads it into the **active emulation
-slot** as MIFARE Classic 1K, then emulates it ,  a one-press "read it, become
+slot** as MIFARE Classic 1K, then emulates it, a one-press "read it, become
 it". The anti-collision data (UID/ATQA/SAK/ATS) is always cloned; the data
 blocks optionally. **Overwrites the active slot**, so switch to a scratch slot
 first.
 
 ```
-hw slot change -s 8                       # scratch slot ,  read_replay overwrites the active one
-standalone set-mode read-replay --opt-in  # writes_slot ,  --opt-in required
+hw slot change -s 8                       # scratch slot, read_replay overwrites the active one
+standalone set-mode read-replay --opt-in  # writes_slot, --opt-in required
 standalone config read-replay --read-blocks on
-standalone trigger                        # scan the card ,  it is now cloned and emulating
+standalone trigger                        # scan the card, it is now cloned and emulating
 standalone get-result                     # uid / atqa / sak / sectors read/total
 standalone disarm
 ```
@@ -335,7 +335,7 @@ off, only the card identity is cloned. **Buttons:** ACTION = scan + clone one
 card · TOGGLE = arm/disarm · CLEAR = discard results. **Requires
 `--opt-in`** (writes the active slot). MIFARE Classic 1K source assumed.
 
-## `autoclone` ,  auto-sensing clone  *(Ultra only)*
+## `autoclone`, auto-sensing clone *(Ultra only)*
 
 Two-press clone that **auto-detects the source frequency** and writes to the
 matching card: an HF MIFARE Classic goes to a **gen1a "magic" card**, an LF
@@ -343,7 +343,7 @@ EM410x goes to a **T5577**. The first press reads the source and buffers it; the
 second writes it to the blank card you then present.
 
 ```
-standalone set-mode autoclone --opt-in       # writes_tag + writes_slot ,  --opt-in required
+standalone set-mode autoclone --opt-in       # writes_tag + writes_slot, --opt-in required
 standalone config autoclone --also-slot on   # optional: also clone HF source into the active slot
 #  place the SOURCE card (HF 14A or LF EM410x), then:
 standalone trigger                           # 1st press: detect + read + buffer the source
@@ -366,16 +366,16 @@ arm/disarm · CLEAR = discard the buffered source and results. **Requires
 `--opt-in`** (writes target memory, and the slot with `--also-slot`). The device
 stays armed after a write, so trigger → trigger repeats for the next card.
 
-## `dict-check` ,  key dictionary check  *(Ultra only)*
+## `dict-check`, key dictionary check *(Ultra only)*
 
 CU acts as a **reader** and tries a small built-in key dictionary against each
 sector of a MIFARE Classic card (key A and key B), logging which keys work.
 Read-only.
 
 ```
-standalone set-mode dict-check            # read-only ,  no --opt-in
+standalone set-mode dict-check            # read-only, no --opt-in
 standalone config dict-check --sectors 16
-standalone trigger                        # hold the card still ,  this takes several seconds
+standalone trigger                        # hold the card still, this takes several seconds
 standalone get-result                     # per-sector: A <key|-->  B <key|-->
 ```
 
@@ -383,17 +383,17 @@ standalone get-result                     # per-sector: A <key|-->  B <key|-->
 set of ~13 common keys (`FFFFFFFFFFFF`, `A0A1A2A3A4A5`, `D3F7D3F7D3F7`, …);
 sectors whose key is not in it show `--`. Because a failed auth halts the card,
 the mode **re-selects before every key attempt**, so a full 16-sector run takes
-~10-20 s ,  keep the card on the antenna until it finishes. **Buttons:**
+~10-20 s, keep the card on the antenna until it finishes. **Buttons:**
 ACTION = run one check · TOGGLE = arm/disarm · CLEAR = discard
 results. No `--opt-in` needed (never writes).
 
-## `gdb_gateway` ,  GDB memory/flash gateway over USB or BLE  *(Lite + Ultra)*
+## `gdb-gateway`, GDB memory/flash gateway over USB or BLE *(Lite + Ultra)*
 
 The odd one out: instead of running host-less, this mode turns the device's
-active link ,  USB-CDC or BLE NUS, whichever is up ,  into a **GDB server**.
+active link, USB-CDC or BLE NUS, whichever is up, into a **GDB server**.
 While armed, that link speaks the GDB Remote Serial Protocol instead of the
 CLI, so `arm-none-eabi-gdb` can `target remote` the device, read/dump memory,
-program flash, and (by default) set **breakpoints** and **step** ,  all with
+program flash, and (by default) set **breakpoints** and **step**, all with
 no SWD probe and no wires. Replies go out the same link the request came in
 on, picked the same way the normal CLI protocol auto-selects USB over BLE
 (`app_cmd.c`'s `auto_response_data`).
@@ -410,18 +410,18 @@ stack, so you **stop a running target by hitting a breakpoint**, not by
 interrupting. **Stepping is software single-step:** hardware single-step is
 not advertised (resuming for one instruction lets a USB/SoftDevice interrupt
 escape the step and drop the link), so gdb steps with temporary breakpoints +
-continue over the same breakpoint path ,  `step`/`next`/`stepi` work, using
+continue over the same breakpoint path, `step`/`next`/`stepi` work, using
 1-2 FPB slots while stepping. Build-time flag `GDB_GATEWAY_EXEC` (default `1`)
 gates it; set `GDB_GATEWAY_EXEC=0` for a smaller memory/flash-only gateway.
 
 **Transfer speed:** over USB the CDC link is bulk (the `hw status` baud is
 cosmetic), so bulk reads are bounded by RSP round-trips, not line rate. Over
 BLE each round-trip is also capped by the negotiated ATT MTU (typically far
-below `GDB_PACKET_SIZE`), so BLE is noticeably slower for `dump`/`load` ,  fine
+below `GDB_PACKET_SIZE`), so BLE is noticeably slower for `dump`/`load`, fine
 for register/memory pokes, painful for a full-chip dump. `GDB_GATEWAY_PKT`
 (default `0x200`) sets the advertised PacketSize and the derived RX/TX buffers;
 raise it (e.g. `0x800`) to move more per USB round-trip and cut a full-chip
-`dump`/`find` several-fold, for a few KB more RAM ,  it does not help the BLE
+`dump`/`find` several-fold, for a few KB more RAM, it does not help the BLE
 MTU ceiling. Reads also feed the watchdog, so a long scan won't reset the
 device.
 
@@ -432,7 +432,7 @@ that opens a TCP port and pumps raw bytes to/from the device over
 port.
 
 ```
-standalone set-mode gdb-gateway --opt-in   # can program flash ,  --opt-in required
+standalone set-mode gdb-gateway --opt-in   # can program flash, --opt-in required
 #  ARM: press the TOGGLE button (green LED), or `standalone trigger` / the
 #  host's STANDALONE_TRIGGER command -- app_standalone_trigger() arms in
 #  software if disarmed, no button needed. Either way the active link is
@@ -449,7 +449,7 @@ arm-none-eabi-gdb -ex 'target remote localhost:3333'    # BLE, via the bridge
 **Reads are unrestricted:** dump any flash/RAM/peripheral address (the whole
 1 MB flash, RAM at `0x20000000`, UICR at `0x10001000`). **Writes are confined to
 `0xC7000-0x100000`** (FDS, bootloader, settings/param pages); any erase or write
-below that ,  the MBR, SoftDevice, or the **running application** ,  is refused
+below that, the MBR, SoftDevice, or the **running application**, is refused
 with gdb error `E02`, so a `load` of the app over itself fails cleanly instead of
 crashing. Use UF2/DFU to replace the app. Writes go through the SoftDevice and
 are still subject to ACL, so an ACL-locked region returns `E01`. The app floor
@@ -461,12 +461,12 @@ very-long action. Arm/disarm also works without a button: `standalone trigger`/
 `standalone disarm` (STANDALONE_TRIGGER/STANDALONE_DISARM), which is what the
 web terminal's `hw gdb arm`/`hw gdb disarm` use. **Produces no results**
 (`get-result` is unused). **Requires `--opt-in`** (it can program flash).
-Works on Lite and Ultra ,  no reader hardware is touched. Detaching gdb (or
+Works on Lite and Ultra, no reader hardware is touched. Detaching gdb (or
 the web terminal's `hw gdb exit`) leaves the mode armed so you can reconnect;
 disarm with the TOGGLE button or `hw gdb disarm`. For big transfers, `set
 remotetimeout 60` in gdb.
 
-**In-browser client:** `phreakbyte.html`'s terminal tab has `hw gdb` ,  a small
+**In-browser client:** `phreakbyte.html`'s terminal tab has `hw gdb`, a small
 RSP client built straight into the page (`terminal.js`), so BLE users can
 arm, read/write memory, erase/write/flash-done, and run `monitor` commands
 with no arm-none-eabi-gdb and no bridge script. It has no breakpoints or
@@ -475,76 +475,71 @@ stepping; for those, use real gdb via USB or
 above.
 
 **Monitor commands** (gdb `monitor <cmd>`, served over the same link):
-- `monitor help` ,  list the commands.
-- `monitor info` ,  flash write window (shows `[app unlocked]` when lowered), and
+- `monitor help`, list the commands.
+- `monitor info`, flash write window (shows `[app unlocked]` when lowered), and
   (with `GDB_GATEWAY_EXEC`) exec state, usable hardware-breakpoint count,
   watchpoint count, halted/running.
-- `monitor unlock-app` ,  lower the write floor to the app base `0x27000`, so
+- `monitor unlock-app`, lower the write floor to the app base `0x27000`, so
   writes into the app region are allowed. **Danger:** erasing or writing a page
   the running app, SoftDevice or this monitor executes from hardfaults (flash is
   single-bank, the CPU stalls during NVMC); a full app `load` from the running
-  app cannot work ,  use UF2/DFU. Targeted patches to idle pages only. Re-armed
+  app cannot work, use UF2/DFU. Targeted patches to idle pages only. Re-armed
   to the default on every arm.
-- `monitor lock` ,  restore the default `0xC7000` write floor.
-- `monitor reset` ,  reboot the device. The gdb link drops (the device is the
+- `monitor lock`, restore the default `0xC7000` write floor.
+- `monitor reset`, reboot the device. The gdb link drops (the device is the
   target), coming back up disarmed. Over BLE, `gdb_ble_bridge.py` reconnects
   automatically on the next gdb session; gdb itself still needs reattaching.
 
 ---
-## `u2f` ,  FIDO U2F (CTAP1) authenticator over NFC  *(Lite + Ultra)*
+## `u2f`, FIDO2 / CTAP2 authenticator over USB, BLE & NFC *(Lite + Ultra)*
 
-Emulates an ISO-14443-4 token answering the FIDO U2F applet (AID
-`A0000006472F0001`). A reader does `SELECT` → `REGISTER` / `AUTHENTICATE`; the
-CU generates a credential and signs assertions. Reuses the tested T=CL engine
-(`nfc_14a_4`), so the NFC tap is the whole interaction ,  no buttons, no USB.
+**This mode is a full FIDO2 authenticator.** It supports three transports
+simultaneously, all sharing one transport-independent CTAP2 core:
 
-**Stateless key wrapping ,  no per-credential storage.** A credential's private
-key is derived on the fly, not stored:
-```
-priv = HMAC-SHA256(mk, 0x01 | appId | nonce)
-kh   = nonce | HMAC-SHA256(mk, 0x02 | appId | nonce)
-```
-Only a 32-byte master key and a 4-byte global counter live in FDS (file
-`0x1020`). The handle's MAC binds it to its origin, so a handle cannot be
-replayed on another site. Crypto is self-contained SHA-256/HMAC plus micro-ecc
-(uECC) for P-256; the NFC tap is the user-presence gesture (always asserted).
-Oversized `REGISTER` replies are returned with ISO-7816 `61xx`/GET-RESPONSE
-chaining. Keys sit in internal flash, **not a secure element** ,  research use.
+| Transport | Protocol | Notes |
+|-----------|----------|-------|
+| **USB** | CTAPHID: 64-byte HID reports on usage page `0xF1D0` (interface 2) | Requires `STANDALONE_U2F=1` at build time |
+| **BLE** | FIDO GATT service `0xFFFD` (chars FFF1–FFF4 + 0x2A28) | Gracefully disabled if SoftDevice GATT table full |
+| **NFC** | ISO-14443-4 T=CL, `NFCCTAP_MSG` (INS `0x10`); CTAP1 U2F applet remains as fallback | Works on Lite and Ultra |
 
-**Platform support:** CTAP1/U2F only. Works where the host still does the U2F
-NFC path ,  **Android** (Chrome) and **PC/SC** readers. **iOS Safari does not**:
-its NFC WebAuthn requires CTAP2/FIDO2 and silently ignores a U2F-only applet.
-For iPhone you need the CTAP2 layer (not built here).
-
-**Build:** off by default. Set `STANDALONE_U2F=1` and vendor micro-ecc into
-`src/crypto/micro-ecc/` (whole repo ,  `uECC.c` pulls in its `.h`/`.inc`).
-No source edits are needed for attestation ,  provision it at runtime:
-```
-firmware/tools/gen_u2f_attestation.sh          # make a P-256 key + cert
-hw u2f set-attestation -k att.key -c att.crt   # stored in FDS, survives reboot
-```
-Until a key/cert are provisioned, `REGISTER` output is not a usable credential.
+> **See [FIDO2-CTAP2-Authenticator](FIDO2-CTAP2-Authenticator) for the complete reference** — including build flags, attestation, the ACTION button user-presence gesture, host CLI/web commands, architecture, and what CTAP2 features are implemented vs. not.
 
 ```
 standalone set-mode u2f        # no --opt-in needed; writes no tag/slot
-#  press the TOGGLE button to ARM (blue LED); present the CU to an NFC reader
-#  Android: Chrome -> webauthn.io -> register a security key -> tap
-#  PC/SC:   python3 firmware/tools/u2f_nfc_test.py   (full register+auth verify)
+standalone trigger             # arm (or TOGGLE button, blue LED)
+#  Press the ACTION button (bound to STANDALONE_ACTION) once,
+#  then within 5 s send a CTAP2 command via the host:
+hw u2f get-info                # shows transports: ['usb','nfc','ble']
+hw u2f ctap --cmd make-credential --rp-id example.com --client-data-hash <64 hex>
+#  NFC: present CU to Android/PCSC reader; the device answers CTAP2 or U2F
 ```
 
-**Config:** none. **Buttons:** TOGGLE = arm/disarm. **Produces no results.**
-Works on Lite and Ultra (NFCT only, no reader hardware). First boot generates
-the master key; it persists, so credentials survive reboots.
+**CTAP1/U2F over NFC only.** The USB and BLE transports speak CTAP2; the U2F
+applet (AID `A0000006472F0001`) is available only on the NFC interface for
+readers that still require U2F.
+
+**Attestation:** CTAP2 uses `none` (no key/cert needed). CTAP1 `REGISTER` uses
+packed attestation — provision at runtime:
+```
+firmware/tools/gen_u2f_attestation.sh
+hw u2f set-attestation -k att.key -c att.crt   # stored in FDS
+```
+
+**Build:** `STANDALONE_U2F=1` + micro-ecc vendored into `src/crypto/micro-ecc/`.
+**Buttons:** TOGGLE = arm/disarm; ACTION = physical user-presence gesture
+(green flash = grant accepted). No `--opt-in` needed.
+**Config:** none. **Produces no results.**
 
 ---
+
 ## `--opt-in` and quiet flags
 
 `set-mode` takes optional flags:
-- `--opt-in` ,  sets `HOST_OPTED_IN`. **Required** for modes that write a target
+- `--opt-in`, sets `HOST_OPTED_IN`. **Required** for modes that write a target
   card or slot (`autoclone`, `read_replay`), act on real targets (`relay`), or
   can program flash (`gdb_gateway`); arming without it gives a **red
   double-flash** and a "requires --opt-in" refusal.
-- `--quiet-buzzer` / `--quiet-led` ,  silence the buzzer / LEDs for covert use.
+- `--quiet-buzzer` / `--quiet-led`, silence the buzzer / LEDs for covert use.
 
 ## CLI reference (`standalone` group)
 
@@ -576,7 +571,7 @@ u16 trace_len       length of the trace bytes
 u8  trace[trace_len]   verbatim wire trace (same format as CMD 2017)
 ```
 
-Traces are Proxmark3-decoder-compatible ,  feed them to mfkey32v2 / mfkey64.
+Traces are Proxmark3-decoder-compatible, feed them to mfkey32v2 / mfkey64.
 `relay` wraps the same trace bytes with per-session role, UID, ATQA/SAK, and
 frame count.
 
