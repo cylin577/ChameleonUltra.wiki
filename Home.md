@@ -10,7 +10,7 @@ and licensed GPLv3.
 - **Hardware:** ChameleonUltra / ChameleonLite (unmodified)
 - **Repo:** [cylin577/ChameleonUltra](https://github.com/cylin577/ChameleonUltra) (this wiki's repo)
 - **Upstream of this fork:** [nieldk/ChameleonUltra](https://github.com/nieldk/ChameleonUltra)
-- **Live web console:** <chameleonultra.cylin577.fyi>
+- **Live web console:** <https://chameleonultra.cylin577.fyi>
 
 > **Legal / responsible use:** this firmware emulates and analyzes
 > contactless card protocols for security research, interoperability
