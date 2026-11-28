@@ -2,10 +2,11 @@
 
 ## Prebuilt releases
 
-Every [release](https://github.com/cylin577/ChameleonUltra/releases) attaches
-20 firmware artifacts (5 per build × 4 builds: ultra/lite × regular/standalone)
-plus the 2 source archives — 22 files in total, listed in a downloads table at
-the bottom of each release's notes:
+Since v2.15.0, every [release](https://github.com/cylin577/ChameleonUltra/releases)
+attaches 25 firmware artifacts (5 per build × 5 builds: ultra/lite ×
+regular/standalone, plus a dedicated ultra `fido2` build) plus the 2 source
+archives — 27 files in total, listed in a downloads table at the bottom of each
+release's notes:
 
 - `*-application.uf2` — drag-and-drop app update (the usual path)
 - `*-dfu-app.zip` — app-only signed DFU package
@@ -14,6 +15,8 @@ the bottom of each release's notes:
 - `*-fullimage.uf2` — whole image for an external programmer / SWD
 - `*-standalone-*` — the same five, with a RAM-fitted subset of standalone
   modes prebuilt (see [Standalone Modes § Prebuilt standalone images](Standalone-Modes#prebuilt-standalone-images))
+- `ultra-fido2-*` — the same five, Ultra-only, with just `STANDALONE_FIDO2=1`
+  (since v2.15.0); see [FIDO2 / CTAP2 Authenticator](FIDO2-CTAP2-Authenticator)
 
 ## Build from source
 

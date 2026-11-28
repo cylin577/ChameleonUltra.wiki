@@ -1,315 +1,299 @@
-# FIDO2 / CTAP2 Authenticator (the `u2f` Standalone Mode)
+# FIDO2 / CTAP2 Authenticator (the `fido2` Standalone Mode)
 
-The `u2f` standalone mode is a **full FIDO2 authenticator** with three transports
-sharing one transport-independent CTAP2 core:
+**Available since v2.15.0.** The `fido2` standalone mode turns an **Ultra**
+into a FIDO2/WebAuthn authenticator with three transports sharing one
+transport-independent CTAP2 core:
 
-| Transport | Protocol | Where the code lives |
-|-----------|----------|-----------------------|
-| **USB** | CTAPHID: 64-byte HID reports on usage page `0xF1D0`, USB interface 2 (endpoints EPIN3 / EPOUT3) | `firmware/application/src/standalone_modes/fido2_hid.c` |
-| **BLE** | FIDO GATT service `0xFFFD` (characteristics FFF1–FFF4 + 0x2A28) | `firmware/application/src/standalone_modes/fido2_ble.c` |
-| **NFC** | ISO-14443-4 T=CL, `NFCCTAP_MSG` (INS `0x10`) carries a CTAP2 command; U2F applet (AID `A0000006472F0001`, INS `0x01`/`0x02`) remains as CTAP1 fallback | `firmware/application/src/standalone_modes/mode_u2f.c` |
-| **Host link** | `DATA_CMD_FIDO2_CTAP` (1067): `u8 ctap_cmd \| u8[] cbor` → `u8 ctap_status \| u8[] response` | `firmware/application/src/app_cmd.c` |
+| Transport | Protocol | Code |
+|-----------|----------|------|
+| **USB** | CTAPHID: generic HID class, 64-byte reports on usage page `0xF1D0`, interface 2 (EPIN3 / EPOUT3) | `firmware/application/src/fido2/fido2_usb_hid.c` |
+| **NFC** | Internal NFCT, ISO-14443-4 T=CL; CTAP2 APDU `80 10 00 00`, CTAP1/U2F applet `A0000006472F0001` | `firmware/application/src/fido2/fido2_nfc.c` |
+| **BLE** | FIDO GATT service `f1d0fffd-deaa-ecee-b42f-c9ba7ed623bb`, characteristics FFF1–FFF4 | `firmware/application/src/fido2/fido2_ble.c` |
+| **Host debug** | `hw fido2 ...` (command IDs 7020–7025) over USB CDC / BLE NUS | `firmware/application/src/fido2/fido2_dbg.c` |
 
-> **Available since v2.14.1.** The v2.14.0 release shipped a standalone build that could not register the BLE GATT service (attribute table too small) and entered a reset loop before the LED animation ran. v2.14.1 fixed this by making the BLE/HID registration non-fatal and sizing the SoftDevice GATT table to 3072 bytes. If you have a v2.14.0 standalone build that won't boot, flash the v2.14.1 standalone artifact over DFU.
+This is a full authenticator, not a second-factor-only stub: resident
+credentials, packed self-attestation, and button-gated user presence and user
+verification are all implemented. It is also a **research device, not a
+security key** — see [Limits and honest caveats](#limits-and-honest-caveats).
 
 ---
 
-## Build
+## Build and availability
 
-The mode is **off by default** (all standalone modes are). Build it with:
+The mode is **opt-in at build time**: `STANDALONE_FIDO2=1`; all other
+standalone flags stay at their default `0`. It is Ultra-only
+(`PROJECT_CHAMELEON_ULTRA`).
 
 ```sh
 cd firmware/application
-make -j CURRENT_DEVICE_TYPE=ultra STANDALONE_U2F=1
+make -j5 CURRENT_DEVICE_TYPE=ultra STANDALONE_FIDO2=1
 ```
 
-`CURRENT_DEVICE_TYPE` is `ultra` (default) or `lite`. The build also needs
-micro-ecc vendored into `firmware/application/src/crypto/micro-ecc/` — the
-whole repository, because `uECC.c` includes its `.h` and `.inc` files.
+For a persistent configuration, put the flag in `firmware/standalone_modes.mk`
+(copied from `standalone_modes.mk.sample`); the Makefile picks it up
+automatically. `CURRENT_DEVICE_TYPE=lite` does **not** include this mode.
 
-For a persistent configuration, copy `firmware/standalone_modes.mk.sample` to
-`firmware/standalone_modes.mk` and set `STANDALONE_U2F=1` there; the Makefile
-picks that file up automatically.
+Since v2.15.0, CI publishes a dedicated **`ultra-fido2-*`** artifact set
+(DFU and UF2) in each release, because FIDO2's RAM budget cannot be shared
+with the regular standalone-mode bundle. Flash that image if you want FIDO2
+without building it yourself — see
+[Building & Flashing § Prebuilt releases](Building-and-Flashing#prebuilt-releases).
 
-The USB CTAPHID interface needs the USB HID class, so the build also enables
-`APP_USBD_HID_ENABLED` / `APP_USBD_HID_GENERIC_ENABLED` in
-`firmware/application/src/sdk_config.h`. CDC (the serial CLI) keeps USB
-interfaces 0 and 1; the FIDO HID interface is number 2.
+| Property | Value |
+|----------|-------|
+| Mode name / ID | `fido2` / `0x11` (decimal 17) |
+| Devices | Ultra only |
+| Build flag | `STANDALONE_FIDO2=1` |
+| Release artifact | `ultra-fido2-*` (since v2.15.0) |
+| `requires_physical_user_presence` | `true` |
+| Results / slot writes | none — credentials live in the FIDO2 FDS records |
 
 ---
 
-## Arm it
+## Arm the mode
 
 ```sh
-standalone set-mode u2f     # no --opt-in needed: the mode writes no tag/slot
+standalone set-mode fido2         # no --opt-in needed: writes no tag or slot
+standalone trigger                # arm from the host
+# or: long-press the TOGGLE button
 ```
 
-Then press the **TOGGLE** button to arm it (blue LED). While armed, the
-authenticator answers on whichever transport the peer uses. Disarm with the
-same button or `standalone disarm`.
+While armed, the mode answers on whichever transport the peer uses; the
+5 ms tick pumps USB HID, BLE and NFC. `standalone status` and
+`hw fido2 status` show live gate/transport state. Disarm with `standalone
+disarm` or the TOGGLE button — disarming cancels a pending gate and hands the
+NFC field back.
 
-Bind a short button press to `STANDALONE_ACTION` as well; that physical press
-is the user-presence gesture used by CTAP2:
+The web console's mode picker also lists `fido2` (value `17`).
+
+---
+
+## Buttons, user presence and user verification
+
+Bind the button functions before using physical gestures:
 
 ```sh
-hw settings btnpress -b -s -f STANDALONE_ACTION
+hw settings btnpress -a -s -f STANDALONE_ACTION   # short press -> UP
+hw settings btnpress -b -s -f STANDALONE_CLEAR    # very-long press -> UV
 hw settings store
 ```
 
-CTAP2 uses `none` attestation, so no key/cert is needed for CTAP2. The CTAP1
-`REGISTER` reply does carry an attestation certificate; provision one with:
+| Gesture | Function | Effect in `fido2` mode |
+|---------|----------|------------------------|
+| Short press of the ACTION button | `STANDALONE_ACTION` | grants **UP** (user presence) |
+| Very-long press of the CLEAR button | `STANDALONE_CLEAR` | grants **UV** (user verification) |
+| Long press of the TOGGLE button | `STANDALONE_TOGGLE` | framework arm/disarm — unchanged |
 
-```sh
-firmware/tools/gen_u2f_attestation.sh          # make a P-256 key + cert
-hw u2f set-attestation -k att.key -c att.crt   # stored in FDS, survives reboot
-```
+- Gate timeout: **30 seconds**. A grant is consumed by one CTAP operation.
+- While a request waits for a gesture, USB/BLE emit CTAPHID **KEEPALIVE**
+  (`0x3B`); NFC holds the ISO-DEP request.
+- The UV gate emits `KEEPALIVE(PROCESSING)`, not `UP_NEEDED` — the host should
+  not treat a UV wait as a presence prompt.
+- `options.up=false` silent probes skip **only** the UP gate; UV is still
+  enforced.
+- Host debug grants (`hw fido2 grant up|uv`) bypass the physical touch; they
+  exist for testing only.
+
+> **Honest caveat:** a button is a local bench UV gate. It is **not** FIDO
+> certified user verification — there is no PIN, no biometric and no identity
+> binding. Treat `uv=true` here as "someone pressed the long button", not as
+> proof of who they are.
 
 ---
 
-## What CTAP2 works
+## CTAP2 / CTAP1 surface
 
 | Feature | State |
 |---------|-------|
-| `authenticatorGetInfo` (0x04) | ✅ implemented |
-| `authenticatorMakeCredential` (0x01) | ✅ implemented, non-resident, `none` attestation |
-| `authenticatorGetAssertion` (0x02) | ✅ implemented, allow-list checked against the handle MAC |
-| User verification / client PIN | ❌ not implemented |
-| Resident keys (`rk`) | ❌ not implemented (the authenticator reports `rk: false`) |
-| `authenticatorReset` (0x07) | ❌ not implemented |
-| `authenticatorGetNextAssertion` (0x08) | ❌ not implemented |
-| `pinUvAuthProtocols`, `maxMsgSize` | ❌ not reported |
-| Packed / basic attestation | ❌ not implemented (`none` only) |
+| Versions advertised | `U2F_V2`, `FIDO_2_0` only — no `FIDO_2_1` |
+| `authenticatorGetInfo` (`0x04`) | Yes |
+| `authenticatorMakeCredential` (`0x01`) | Yes — resident, packed self-attestation |
+| `authenticatorGetAssertion` (`0x02`) | Yes — allow-list and discoverable credentials |
+| `authenticatorGetNextAssertion` (`0x08`) | Yes |
+| `authenticatorReset` (`0x07`) | Yes |
+| `authenticatorSelection` (`0x0B`) | Yes |
+| `authenticatorCancel` (`0x11`) | Yes |
+| CTAP1 REGISTER / AUTHENTICATE / VERSION | Yes |
+| Algorithms | ES256 (`-7`) only |
+| CBOR | Canonical, definite-length |
+| `clientPin`, `pinUvAuthProtocols`, credential management, `hmac-secret` | Not implemented / not advertised |
+| `options` | `uv=true`, `up=true`, `rk=true`, `clientPin=false` |
 
-That is the **UV-discouraged, second-factor profile**. WebAuthn sites that insist
-on a passkey (UV required) will refuse this authenticator, and that is the
-expected answer, not a bug.
+GetInfo also reports the AAGUID, `maxMsgSize=1024`, `maxCredentialCount=16`,
+`maxCredentialIdLength=64`, the sole ES256 algorithm entry, and transports
+`["usb", "nfc", "ble"]`.
 
-`authenticatorMakeCredential` and `authenticatorGetAssertion` require a
-physical user-presence gesture. USB and BLE advertise
-`KEEPALIVE(UP_NEEDED)` while the request waits; NFC holds the ISO-DEP request
-until the gesture arrives. Press the button bound to `STANDALONE_ACTION` once.
-The grant expires after 5 seconds and is consumed by one CTAP2 operation.
-`authenticatorGetInfo` does not require user presence.
+### AAGUID and authData
 
-The host CLI/web link is synchronous and cannot carry CTAP KEEPALIVE frames.
-Press the physical ACTION button first, then send the MakeCredential or
-GetAssertion command within 5 seconds. Without that prior physical grant the
-firmware rejects the host request with CTAP status `0x27` (operation denied).
-`standalone trigger` may arm the mode from the host, but it deliberately cannot
-grant user presence.
-
----
-
-## Talking to it from the host
-
-The CLI and the web console both drive the same core over the device link.
-
-```sh
-hw u2f get-info
-```
-
-prints the decoded `authenticatorGetInfo` answer:
-
-```
- - CTAP status: 0x00 (ok)
- - Response:
-     1: ['FIDO_2_0', 'U2F_V2']
-     3: h'00000000000000000000000000000000'
-     4: {'rk': False, 'up': True, 'clientPin': False, 'makeCredUvNotRqd': True}
-     9: ['usb', 'nfc', 'ble']
-```
-
-`hw u2f ctap` sends an arbitrary CTAP2 command:
-
-```sh
-hw u2f ctap --cmd get-info
-hw u2f ctap --cmd make-credential --rp-id example.com \
-    --client-data-hash 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
-hw u2f ctap --cmd get-assertion --rp-id example.com \
-    --client-data-hash <64 hex chars> --cred-id <128 hex chars>
-hw u2f ctap --cmd get-info --raw a16e636c69656e7444617461486173684100
-```
-
-`--raw` replaces the CBOR parameters with raw hex, for commands this CLI does
-not wrap yet.
-
-The web console has the same commands in its terminal tab: `hw u2f get-info`
-and `hw u2f ctap ...`. The CBOR codec is shared between the Python CLI
-(`software/script/fido2_cbor.py`) and the page (`software/Web/fido2_cbor.js`).
-
-The device has to be armed for these commands to do anything: with no armed
-transport the firmware answers CTAP status `0x01` (invalid command).
-
----
-
-## Architecture
-
-```
-firmware/application/src/standalone_modes/
-  fido2_core.c/.h   transport-independent CTAP2 core: CBOR, SHA-256/HMAC,
-                    ECDSA, stateless key wrapping, the request slot
-  fido2_hid.c/.h    CTAPHID transport (64-byte reports, INIT/PING/CBOR/CANCEL)
-  fido2_ble.c/.h    FIDO GATT 0xFFFD transport (fragmented device data)
-  mode_u2f.c        the standalone mode: NFC glue (T=CL), FDS hooks, RNG
-```
-
-**Stateless key wrapping, no per-credential flash.** A credential's private
-key is derived on the fly:
-
-```
-priv = HMAC-SHA256(mk, 0x01 | rpIdHash32 | nonce32)   (P-256 scalar)
-kh   = nonce32 | HMAC-SHA256(mk, 0x02 | rpIdHash32 | nonce32)
-```
-
-Only a 32-byte master key and a 4-byte global counter live in FDS (file
-`0x1020`). The handle's MAC binds it to its `rpId`, so a handle cannot be
-replayed on another origin. Crypto is self-contained SHA-256/HMAC plus
-micro-ecc (uECC) for P-256.
-
-**Keys live in internal flash, not a secure element.** This is a research
-device: the master key is readable with physical access and a flash reader.
-Do not use it as your only second factor for anything that matters.
-
----
-
-## Transport details
-
-### USB CTAPHID
-
-- 64-byte HID reports on usage page `0xF1D0` (interface 2, endpoints EPIN3/EPOUT3)
-- Commands: INIT (0x86), PING (0x81), CBOR (0x90), CANCEL (0x91), ERROR (0xBF), KEEPALIVE (0xBB)
-- INIT with broadcast CID returns a 17-byte reply echoing the client's 8-byte nonce
-- Fragmentation: messages > 60 bytes split across multiple CBOR packets
-
-### BLE FIDO GATT
-
-- Primary service UUID: `0xFFFD` (16-bit alias of the 128-bit base)
-- Characteristics:
-  - `FFF1` (Control Point) — write / write without response, 512 bytes
-  - `FFF2` (Status) — notify, 512 bytes
-  - `FFF3` (Control Point Length) — read, 2 bytes
-  - `FFF4` (Service Revision) — read, 2 bytes
-  - `0x2A28` (Service Changed) — indicate
-- Uses a single vendor-specific UUID base for FFF1–FFF4
-- The service is only registered when `STANDALONE_U2F=1` and the attribute table has room; if registration fails the firmware boots without BLE FIDO and logs the error
-
-### NFC CTAP2
-
-- ISO-14443-4 T=CL, INS `0x10` (`NFCCTAP_MSG`)
-- Wraps a full CTAP2 command CBOR into an APDU
-- Response is returned as ISO-7816 `61xx` / GET-RESPONSE chain
-- CTAP1/U2F applet (AID `A0000006472F0001`, INS `0x01`/`0x02`) remains available as a fallback for readers that only speak U2F
+- AAGUID: `CHAMELEONFIDO2V1` — hex
+  `4348414d454c454f4e4649444f325631`.
+- authData: `rpIdHash[32] | flags[1] | signCount[4, big-endian]`, plus
+  attestedCredentialData on registration.
+- Flags: **UP** `0x01`, **UV** `0x04`, **AT** `0x40`.
+- The signature counter increments on each assertion.
 
 ---
 
 ## Attestation
 
-CTAP2 uses **`none` attestation** → AAGUID is 16 zero bytes in authData and GetInfo, no attestation statement. No key/cert provisioning is needed for CTAP2.
+| Path | Format |
+|------|--------|
+| CTAP2 `makeCredential` | `fmt="packed"`, `attStmt={"alg":-7,"sig":DER}` — **self-attestation, no `x5c`** |
+| CTAP1/U2F `REGISTER` | Embedded self-signed P-256 **batch** attestation certificate (554 bytes DER) and its matching batch key |
 
-CTAP1 (`REGISTER` / `AUTHENTICATE`) uses **packed attestation**. Provision a key/cert at runtime:
+The U2F batch certificate subject is
+`C=TW, O=Phreakbyte, OU=FIDO2, CN=ChameleonUltra U2F Batch Attestation`.
+It and the batch key are compiled into the firmware; there is no runtime
+provisioning command and no per-device certified key. A relying party cannot
+use it to distinguish one ChameleonUltra from another.
+
+---
+
+## Credentials and storage
+
+- Credentials are **resident by default** (`rk=true`); no stateless handle
+  wrapping.
+- Up to **16** records in FDS file `0x1011`, keys `0x0001`–`0x0010`.
+- Each record holds a 64-byte credential ID, the P-256 private key, public key,
+  `rpIdHash`, user ID, `credProtect` level 1, and the sign counter.
+- `getNextAssertion` walks the resident set for discoverable (passkey)
+  ceremonies.
+- `hw fido2 reset` wipes all credentials.
+
+> **Private keys are stored in device flash in clear text.** There is no
+> secure element. Anyone with physical access and a flash reader can extract
+> them. Do not use this as your only second factor for anything that matters.
+
+---
+
+## Transports in detail
+
+### USB CTAPHID
+
+- Generic HID class on interface 2, endpoints EPIN3 / EPOUT3, usage page
+  `0xF1D0`, 64-byte reports.
+- INIT capability advertises CBOR (`0x04`); multi-frame RX and TX are
+  supported for messages larger than one report.
+- KEEPALIVE `0x3B`: `0x01` PROCESSING, `0x02` UP_NEEDED.
+- CANCEL aborts a pending request, which answers CTAP status `0x2D`
+  (`CTAP2_ERR_KEEPALIVE_CANCEL`).
+
+### NFC
+
+- Internal NFCT, ISO-14443-4 T=CL; AID `A0000006472F0001`.
+- SELECT returns `U2F_V2 9000`.
+- CTAP2 APDU `80 10 00 00`; GETRESPONSE INS `0x11` with `61xx` chaining.
+- Request chaining uses CLA `0x90`; CTAP1/U2F APDUs use INS `01` (REGISTER),
+  `02` (AUTHENTICATE) and `03` (VERSION).
+- While a gate is pending, the ISO-DEP request is held open until the button
+  gesture or a host grant arrives.
+
+### BLE GATT
+
+- Primary service: `f1d0fffd-deaa-ecee-b42f-c9ba7ed623bb`.
+- FFF1 control point: write, length `256` (`0x0100`).
+- FFF2 status: notify, with CCCD.
+- FFF3: control point length. FFF4: revision `0x20` = FIDO2.
+- Framing: init `0x80|CMD | HLEN | LLEN` with a big-endian 16-bit length, then
+  continuation frames `SEQ|data`. `MSG` (`0x83`) carries CTAP statuses;
+  `ERROR` (`0xBF`) is used only for transport errors.
+- The FIDO UUID is **intentionally absent from the scan response**: adding a
+  third UUID overflowed the 31-byte scan response and caused an advertising
+  boot-loop. The service is still GATT-discoverable.
+- GATT registration failures are non-fatal; the firmware logs them and keeps
+  the other transports running.
+
+---
+
+## Host debug commands
+
+The CLI (and the web console terminal) talk to the same core without physical
+touch. **The mode must be armed for these to work**, except `reset`, which
+works while disarmed. `standalone trigger` arms the mode but cannot grant
+UP/UV — use `hw fido2 grant` for that.
 
 ```sh
-firmware/tools/gen_u2f_attestation.sh          # make a P-256 key + cert
-hw u2f set-attestation -k att.key -c att.crt   # stored in FDS, survives reboot
+hw fido2 grant up                       # or: hw fido2 grant uv
+hw fido2 ctap 04                        # CTAP2 getInfo (hex CBOR, transport=dbg)
+hw fido2 ctap 01 a5 ... --uv -t 15      # inject makeCredential with uv_requested
+hw fido2 ctap 02 a4 ... --transport nfc # assert which transport the request came on
+hw fido2 creds                          # dump resident credential table
+hw fido2 status                         # gates, counters, live state
+hw fido2 u2f <hex>                      # raw CTAP1/U2F APDU incl. SW1|SW2
+hw fido2 reset                          # wipe credentials (works while disarmed)
 ```
 
-Until a key/cert are provisioned, CTAP1 `REGISTER` output is not a usable credential.
+| Command ID | Name | Payload |
+|-----------|------|---------|
+| 7020 | `FIDO2_GRANT` | `u8` gate: 1=UP, 2=UV |
+| 7021 | `FIDO2_CTAP` | `u8` transport, `u8` uv_requested, `u8[]` CTAP request → `u8` status + `u8[]` response |
+| 7022 | `FIDO2_CREDS_LIST` | text dump of resident credentials |
+| 7023 | `FIDO2_CREDS_RESET` | reset credentials; allowed while disarmed |
+| 7024 | `FIDO2_STATUS` | text status |
+| 7025 | `FIDO2_U2F_APDU` | raw APDU → raw response including SW |
+
+`hw fido2 ctap` defaults to `--transport dbg` and a 10-second timeout;
+`--transport` accepts `usb`, `nfc`, `ble`, `dbg`.
 
 ---
 
-## User presence & the buttons
+## Real WebAuthn usage and tests
 
-**When the u2f mode is armed, pressing either button A or B (short press) grants
-user presence automatically — no button binding required.** The LED changes color
-to indicate the state:
+Real browsers use WebAuthn over **USB HID** (CTAPHID); NFC and BLE are
+available for readers and central devices that support them. Armed and with
+the ACTION button bound, a normal registration/authentication ceremony simply
+prompts for a touch; passkeys work because credentials are resident.
 
-| LED color | Meaning |
-|-----------|---------|
-| **Blue** (solid) | Armed, idle — waiting for button press |
-| **Purple** (solid) | User presence granted (5 s window) — tap or send command now |
-| **Yellow** (solid) | Processing (registering / authenticating) |
-| **Green** (breathing wave, ~1 s) | Success — operation completed |
-| **Red** (solid, ~1 s) | Error — CTAP2 operation failed |
-| **Blue** (solid) | Done — back to idle |
-
-The grant lasts 5 seconds and is consumed by one CTAP2 operation. A **long press**
-on A or B disarms the mode (no binding required).
-
-You can also bind `STANDALONE_ACTION` to a button for the traditional flow:
+A real-host test with `python-fido2` 2.2.1 `Fido2Client` over `/dev/hidraw0`
+passes registration, allow-list assertion and discoverable passkey assertion
+with verified signatures.
 
 ```sh
-hw settings btnpress -b -s -f STANDALONE_ACTION
-hw settings store
-```
+# 11-step host smoke test (needs a connected device in fido2 mode)
+cd software/script
+uv run --project .. python ../../firmware/tools/fido2_smoke.py
 
-Then pressing that button grants UP the same way.
-
-### Correct flow for NFC / iPhone
-
-1. Device shows solid blue (armed)
-2. Press **either button A or B** (short press) → green triple-flash
-3. **Within 5 seconds**, tap the iPhone to the device
-4. iPhone shows the WebAuthn prompt → complete the ceremony
-
-### Correct flow for host CLI
-
-1. Device shows solid blue (armed)
-2. Press **either button A or B** (short press) → green triple-flash
-3. **Within 5 seconds**, run the CTAP2 command:
-   ```sh
-   hw u2f ctap --cmd make-credential --rp-id example.com --client-data-hash <64 hex>
-   ```
-
-`authenticatorGetInfo` does not require user presence.
-
-The host link (CLI `hw u2f ctap`, web terminal) is synchronous and cannot carry CTAP KEEPALIVE frames. If you trigger a request from the host without the prior physical press, the firmware rejects it with CTAP status `0x27` (operation denied). `standalone trigger` arms the mode but deliberately cannot grant user presence.
-
----
-
-## Graceful degradation
-
-If a transport fails to register (SoftDevice GATT table full, USB endpoint conflict, etc.), the firmware **logs the error and keeps running**. The mode arms only the transports that actually work. `authenticatorGetInfo` reports only the available transports in the `transports` array (key 9).
-
-This means:
-- A standalone build that cannot bring up BLE FIDO will still boot and offer USB CTAPHID + NFC
-- A build without USB HID class will still offer BLE + NFC
-- The user gets a working authenticator even if one transport is missing
-
----
-
-## Tests
-
-```sh
+# host unit tests: core, CTAPHID, BLE constants, mode integration
 make -C firmware/application/src/standalone_modes/tests test
-(cd software/script && uv run --project .. python -m unittest \
-    tests.test_fido2_cbor tests.test_fido2_requests)
-node software/Web/tests/test_multitap_web.js
 ```
 
-The host test suite covers the core (GetInfo, options, algorithms, UP,
-allow-list matching, CBOR, key derivation and signatures), CTAPHID INIT/CANCEL
-and buffer separation, the BLE UUID/revision constants, and the Python/web CTAP
-request encoders. It does not replace hardware interoperability testing.
+The unit suite covers 509 core checks plus 41 CTAPHID and 65 mode checks. It
+does not replace hardware interoperability testing.
 
 ---
 
-## Not implemented, on purpose
+## Limits and honest caveats
 
-- **U2F over CTAPHID (`CTAPHID_MSG` with CTAP1 commands).** CTAP1 stays on NFC
-  only; the USB and BLE transports speak CTAP2.
-- **BTDIS.** The BLE transport does the FIDO GATT service only.
-- **PIN / UV.** No client PIN, no built-in UV, no `pinUvAuthParam`.
+- **Ultra only**, and an opt-in build (`STANDALONE_FIDO2=1`); CI ships it as a
+  dedicated `ultra-fido2-*` variant since v2.15.0.
+- BLE FIDO is **not advertised in the scan response** — discover it via GATT.
+  There is no NFC-reader/BLE-central interoperability test in CI.
+- RAM headroom is tight, about **3.3 KB** in the dedicated image.
+- No `clientPin`, no `pinUvAuthProtocols`, no credential management, no
+  `hmac-secret`; ES256 only; versions `U2F_V2` and `FIDO_2_0` only.
+- Private keys live in flash in clear text — no secure element.
+- The button-based UV gate is a bench convenience, not FIDO-certified user
+  verification.
+- The U2F batch attestation key is embedded and self-signed, not a unique
+  certified per-device key.
 
 ---
 
 ## Quick start checklist
 
-1. **Build** with `STANDALONE_U2F=1` (and `STANDALONE_READ_REPLAY=1` if you want the read-replay mode too).
-2. **Flash** the standalone artifact (UF2 or DFU) from a v2.14.1+ release.
-3. **Bind** the ACTION button: `hw settings btnpress -b -s -f STANDALONE_ACTION && hw settings store`
-4. **Arm**: `standalone set-mode u2f` then press TOGGLE (blue LED sweep → solid).
-5. **Test GetInfo**: `hw u2f get-info` — you should see the transports array listing `usb`, `nfc`, `ble` (or a subset if a transport failed).
-6. **Register a credential**: press **either button A or B** (green triple-flash), then within 5 seconds run `hw u2f ctap --cmd make-credential --rp-id example.com --client-data-hash <64 hex>`.
-7. **Assert**: press **either button A or B** again (green triple-flash), then `hw u2f ctap --cmd get-assertion --rp-id example.com --client-data-hash <64 hex> --cred-id <handle from step 6>`.
-8. **NFC / iPhone**: press **either button A or B** (green triple-flash), then within 5 seconds tap the iPhone to the top edge of the device.
-9. **PC/SC**: present the device to an Android phone on webauthn.io (Chrome) or use a PC/SC reader with `python3 firmware/tools/u2f_nfc_test.py`.
+1. **Get the image**: flash an `ultra-fido2-*` UF2/DFU artifact from a v2.15.0+
+   release, or build with `make -j5 CURRENT_DEVICE_TYPE=ultra STANDALONE_FIDO2=1`.
+2. **Bind the buttons**:
+   `hw settings btnpress -a -s -f STANDALONE_ACTION`,
+   `hw settings btnpress -b -s -f STANDALONE_CLEAR`, `hw settings store`.
+3. **Select and arm**: `standalone set-mode fido2`, then `standalone trigger`
+   (or the TOGGLE button).
+4. **Check GetInfo**: `hw fido2 ctap 04` — expect `versions` `U2F_V2` /
+   `FIDO_2_0`, `rk/up/uv=true`, `clientPin=false`.
+5. **Debug a registration**: `hw fido2 grant up`, `hw fido2 grant uv`, then
+   inject a MakeCredential request with `hw fido2 ctap <hex>`; inspect with
+   `hw fido2 creds`.
+6. **Do a real ceremony**: open a WebAuthn site in a browser with USB HID
+   access to the device and tap the ACTION button when prompted.
+7. **Clean up**: `hw fido2 reset` wipes all FIDO2 credentials; `standalone
+   disarm` hands the NFC field back.

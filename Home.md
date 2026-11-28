@@ -37,7 +37,7 @@ upstream, so existing tooling (e.g. ChameleonUltraGUI) keeps working.
 | **UF2 bootloader** | Flash by copying a `.uf2` onto the `CHAMELEON` mass-storage drive — no `nrfutil`, no signed packages, no driver install for routine updates. |
 | **Stock-compatible** | The bootloader lives at the stock address and still speaks stock serial/BLE DFU as well as UF2 — stock firmware installs straight through it, no bootloader swap needed. |
 | **Native cross-platform BLE** | The desktop CLI connects over BLE (Nordic UART) as well as USB, on every OS. |
-| **Standalone modes** | Run captures and actions with no host attached — auth-trace, auto-clone, emulation sniffing, a BLE relay, a FIDO U2F/CTAP2 authenticator, an `hw gdb` memory/flash/breakpoint gateway, and more. See [Standalone Modes](Standalone-Modes). |
+| **Standalone modes** | Run captures and actions with no host attached — auth-trace, auto-clone, emulation sniffing, a BLE relay, a FIDO2/CTAP2 authenticator (`fido2`, Ultra only, since v2.15.0), an `hw gdb` memory/flash/breakpoint gateway, and more. See [Standalone Modes](Standalone-Modes). |
 | **HF logic analyser** | `hw logic` — timestamped RC522 chip-select / field-LED edges plus an RC522 register log with values, plotted or exported as VCD. Ultra only. See [Logic Analyser](Logic-Analyser). |
 | **Browser console** | A full device console that runs entirely in the browser over Web Bluetooth — no install. See [Web Console](Web-Console). |
 

@@ -23,9 +23,12 @@ Other flash paths (`flash-dfu-app.sh`, `flash-dfu-full.sh`) remain available
 for SWD and signed-DFU workflows — see
 [Building & Flashing](Building-and-Flashing).
 
-Standalone modes (auto-clone, the GDB gateway, U2F, etc.) are **excluded by
-default** to keep the image small — opt in to the ones you want before
-building. See [Standalone Modes](Standalone-Modes#enabling-modes-at-build-time).
+Standalone modes (auto-clone, the GDB gateway, the FIDO2 authenticator, etc.)
+are **excluded by default** to keep the image small — opt in to the ones you
+want before building. FIDO2 is Ultra-only (`STANDALONE_FIDO2=1`) and also ships
+in its own `ultra-fido2-*` release image. See
+[Standalone Modes](Standalone-Modes#enabling-modes-at-build-time) and
+[FIDO2 / CTAP2 Authenticator](FIDO2-CTAP2-Authenticator).
 
 ## 2. Connect
 

@@ -491,46 +491,47 @@ above.
   automatically on the next gdb session; gdb itself still needs reattaching.
 
 ---
-## `u2f`, FIDO2 / CTAP2 authenticator over USB, BLE & NFC *(Lite + Ultra)*
+## `fido2`, FIDO2 / CTAP2 authenticator over USB, BLE & NFC *(Ultra only, since v2.15.0)*
 
-**This mode is a full FIDO2 authenticator.** It supports three transports
-simultaneously, all sharing one transport-independent CTAP2 core:
+**This mode is a full FIDO2 authenticator.** Three transports share one
+transport-independent CTAP2 core:
 
 | Transport | Protocol | Notes |
 |-----------|----------|-------|
-| **USB** | CTAPHID: 64-byte HID reports on usage page `0xF1D0` (interface 2) | Requires `STANDALONE_U2F=1` at build time |
-| **BLE** | FIDO GATT service `0xFFFD` (chars FFF1–FFF4 + 0x2A28) | Gracefully disabled if SoftDevice GATT table full |
-| **NFC** | ISO-14443-4 T=CL, `NFCCTAP_MSG` (INS `0x10`); CTAP1 U2F applet remains as fallback | Works on Lite and Ultra |
+| **USB** | CTAPHID: generic HID class, 64-byte reports on usage page `0xF1D0` (interface 2) | Multi-frame reports; KEEPALIVE / CANCEL |
+| **BLE** | GATT service `f1d0fffd-deaa-ecee-b42f-c9ba7ed623bb` (FFF1–FFF4) | GATT-discoverable; not in the scan response |
+| **NFC** | ISO-14443-4 T=CL, CTAP2 APDU `80 10 00 00`; CTAP1/U2F applet `A0000006472F0001` | Internal NFCT |
 
-> **See [FIDO2-CTAP2-Authenticator](FIDO2-CTAP2-Authenticator) for the complete reference** — including build flags, attestation, the ACTION button user-presence gesture, host CLI/web commands, architecture, and what CTAP2 features are implemented vs. not.
+> **See [FIDO2-CTAP2-Authenticator](FIDO2-CTAP2-Authenticator) for the complete reference** — including build flags, attestation, UP/UV button gates, host CLI commands, transport framing, and the feature matrix.
 
 ```
-standalone set-mode u2f        # no --opt-in needed; writes no tag/slot
-standalone trigger             # arm (or TOGGLE button, blue LED)
-#  Press the ACTION button (bound to STANDALONE_ACTION) once,
-#  then within 5 s send a CTAP2 command via the host:
-hw u2f get-info                # shows transports: ['usb','nfc','ble']
-hw u2f ctap --cmd make-credential --rp-id example.com --client-data-hash <64 hex>
-#  NFC: present CU to Android/PCSC reader; the device answers CTAP2 or U2F
+hw settings btnpress -a -s -f STANDALONE_ACTION   # short press -> UP
+hw settings btnpress -b -s -f STANDALONE_CLEAR    # very-long press -> UV
+hw settings store
+standalone set-mode fido2      # no --opt-in needed; writes no tag/slot
+standalone trigger             # arm (or long-press TOGGLE)
+hw fido2 grant up              # host debug grant (no physical touch)
+hw fido2 grant uv
+hw fido2 ctap 04               # CTAP2 getInfo
+hw fido2 creds                 # dump resident credentials
+#  NFC: present CU to an Android/PCSC reader; BLE: discover the GATT service
 ```
 
-**CTAP1/U2F over NFC only.** The USB and BLE transports speak CTAP2; the U2F
-applet (AID `A0000006472F0001`) is available only on the NFC interface for
-readers that still require U2F.
+**Full CTAP2 surface.** Versions `U2F_V2` and `FIDO_2_0`; ES256 only;
+resident credentials (`rk=true`), packed self-attestation with no `x5c`,
+`uv=true`, `up=true`, `clientPin=false`, `getNextAssertion`, reset and cancel.
+U2F REGISTER carries an embedded self-signed P-256 batch certificate; there is
+no runtime provisioning. Credentials live in FDS file `0x1011` as resident
+records, with private keys stored in flash in clear — research device, not a
+secure element.
 
-**Attestation:** CTAP2 uses `none` (no key/cert needed). CTAP1 `REGISTER` uses
-packed attestation — provision at runtime:
-```
-firmware/tools/gen_u2f_attestation.sh
-hw u2f set-attestation -k att.key -c att.crt   # stored in FDS
-```
-
-**Build:** `STANDALONE_U2F=1` + micro-ecc vendored into `src/crypto/micro-ecc/`.
-**Buttons:** TOGGLE = arm/disarm. When armed, **either button A or B
-(short press) grants user presence automatically** (green triple-flash) — no
-binding required. You can also bind `STANDALONE_ACTION` to a button for the
-traditional flow. No `--opt-in` needed.
-**Config:** none. **Produces no results.**
+**Build:** `STANDALONE_FIDO2=1` (all other standalone flags default 0), Ultra
+only; v2.15.0 CI also ships a dedicated `ultra-fido2-*` UF2/DFU artifact set.
+**Buttons:** TOGGLE long = arm/disarm, ACTION short = UP, CLEAR very-long = UV
+(30 s gate; UV wait emits KEEPALIVE PROCESSING). The UV gate is a bench
+convenience, not FIDO-certified user verification. No `--opt-in` needed.
+**Config:** none. **Produces no standalone result blob** — inspect with
+`hw fido2 status` / `hw fido2 creds`.
 
 ---
 

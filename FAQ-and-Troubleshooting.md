@@ -19,9 +19,11 @@ or rebuild with that mode's flag set. See
 ## The prebuilt standalone image is missing a mode
 
 Release images ship only a RAM-fitted subset — Ultra: `authtrace`, `emultrace`,
-`slot-cycle`, `nfc-canary`, `hf14a-tap-sniff`, `read_replay`, `u2f`; Lite:
-`emultrace`, `slot-cycle`, `nfc-canary`, `gdb_gateway`, `u2f`. Anything else
-needs your own build — see
+`slot-cycle`, `nfc-canary`, `hf14a-tap-sniff`, `read_replay`; Lite:
+`emultrace`, `slot-cycle`, `nfc-canary`, `gdb_gateway`. FIDO2 ships separately
+as the Ultra-only `ultra-fido2-*` image since v2.15.0 — see
+[FIDO2 / CTAP2 Authenticator](FIDO2-CTAP2-Authenticator). Anything else needs
+your own build — see
 [Standalone Modes § Prebuilt standalone images](Standalone-Modes#prebuilt-standalone-images).
 
 ## My button's short-press function doesn't fire on one press
