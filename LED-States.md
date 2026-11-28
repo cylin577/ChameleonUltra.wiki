@@ -192,8 +192,11 @@ error/deny feedback; modes that "want" red use WHITE instead:
 | `AUTHTRACE` | MAGENTA | `HF14A_TAP_SNIFF` | GREEN |
 | `SLOT_CYCLE` | YELLOW | `NFC_CANARY` | WHITE |
 | `EMUL_TRACE` | CYAN | `GDB_GATEWAY` | GREEN |
+| `FIDO2` | MAGENTA | | |
 
-(`DISABLED` is WHITE but never shown — it's the no-op exit state.)
+(`DISABLED` is WHITE but never shown — it's the no-op exit state.) While FIDO2
+is armed (Ultra only), the magenta strip stays lit across user-presence /
+verification button presses and slot changes; it clears on disarm.
 
 **Feedback effects** (all blocking, all via `standalone_feedback()`):
 
