@@ -73,15 +73,19 @@ The web console's mode picker also lists `fido2` (value `17`).
 Bind the button functions before using physical gestures:
 
 ```sh
-hw settings btnpress -a -s -f STANDALONE_ACTION   # short press -> UP
-hw settings btnpress -b -s -f STANDALONE_CLEAR    # very-long press -> UV
+hw settings btnpress -a -s -f STANDALONE_ACTION
+hw settings btnpress -b -s -f STANDALONE_ACTION
 hw settings store
 ```
 
+Bind **both** buttons to `STANDALONE_ACTION` for short press. A short press of
+either A or B grants **UP + UV together** in one gesture. Long press stays the
+framework arm/disarm toggle (`STANDALONE_TOGGLE`) — unchanged. FIDO2 uses no
+separate CLEAR function and no extended-press UV gesture.
+
 | Gesture | Function | Effect in `fido2` mode |
 |---------|----------|------------------------|
-| Short press of the ACTION button | `STANDALONE_ACTION` | grants **UP** (user presence) |
-| Very-long press of the CLEAR button | `STANDALONE_CLEAR` | grants **UV** (user verification) |
+| Short press of either button (A or B) | `STANDALONE_ACTION` | grants **UP and UV** together |
 | Long press of the TOGGLE button | `STANDALONE_TOGGLE` | framework arm/disarm — unchanged |
 
 - Gate timeout: **30 seconds**. A grant is consumed by one CTAP operation.
@@ -96,7 +100,7 @@ hw settings store
 
 > **Honest caveat:** a button is a local bench UV gate. It is **not** FIDO
 > certified user verification — there is no PIN, no biometric and no identity
-> binding. Treat `uv=true` here as "someone pressed the long button", not as
+> binding. Treat `uv=true` here as "someone pressed a short button", not as
 > proof of who they are.
 
 ---
@@ -283,9 +287,9 @@ does not replace hardware interoperability testing.
 
 1. **Get the image**: flash an `ultra-fido2-*` UF2/DFU artifact from a v2.15.0+
    release, or build with `make -j5 CURRENT_DEVICE_TYPE=ultra STANDALONE_FIDO2=1`.
-2. **Bind the buttons**:
+2. **Bind the buttons** (short press of either grants both UP and UV):
    `hw settings btnpress -a -s -f STANDALONE_ACTION`,
-   `hw settings btnpress -b -s -f STANDALONE_CLEAR`, `hw settings store`.
+   `hw settings btnpress -b -s -f STANDALONE_ACTION`, `hw settings store`.
 3. **Select and arm**: `standalone set-mode fido2`, then `standalone trigger`
    (or the TOGGLE button).
 4. **Check GetInfo**: `hw fido2 ctap 04` — expect `versions` `U2F_V2` /
