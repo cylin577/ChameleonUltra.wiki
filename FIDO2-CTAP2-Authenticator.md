@@ -70,23 +70,16 @@ The web console's mode picker also lists `fido2` (value `17`).
 
 ## Buttons, user presence and user verification
 
-Bind the button functions before using physical gestures:
+While FIDO2 mode is armed, **press ANY button (A or B)** to grant **UP + UV
+together in one gesture**. No button-binding configuration is needed — this
+works even when every button is left as "No Function". The firmware hooks raw
+button edges before binding dispatch, so the grant is independent of bindings;
+the ACTION and CLEAR standalone functions are not used by FIDO2 at all.
 
-```sh
-hw settings btnpress -a -s -f STANDALONE_ACTION
-hw settings btnpress -b -s -f STANDALONE_ACTION
-hw settings store
-```
-
-Bind **both** buttons to `STANDALONE_ACTION` for short press. A short press of
-either A or B grants **UP + UV together** in one gesture. Long press stays the
-framework arm/disarm toggle (`STANDALONE_TOGGLE`) — unchanged. FIDO2 uses no
-separate CLEAR function and no extended-press UV gesture.
-
-| Gesture | Function | Effect in `fido2` mode |
-|---------|----------|------------------------|
-| Short press of either button (A or B) | `STANDALONE_ACTION` | grants **UP and UV** together |
-| Long press of the TOGGLE button | `STANDALONE_TOGGLE` | framework arm/disarm — unchanged |
+| Gesture | Effect in `fido2` mode |
+|---------|------------------------|
+| Any press of A or B | grants **UP and UV** together — no binding required |
+| Long press of the TOGGLE binding | framework arm/disarm — unchanged; FIDO2 defines no dedicated long gesture |
 
 - Gate timeout: **30 seconds**. A grant is consumed by one CTAP operation.
 - While a request waits for a gesture, USB/BLE emit CTAPHID **KEEPALIVE**
@@ -244,9 +237,10 @@ hw fido2 reset                          # wipe credentials (works while disarmed
 ## Real WebAuthn usage and tests
 
 Real browsers use WebAuthn over **USB HID** (CTAPHID); NFC and BLE are
-available for readers and central devices that support them. Armed and with
-the ACTION button bound, a normal registration/authentication ceremony simply
-prompts for a touch; passkeys work because credentials are resident.
+available for readers and central devices that support them. Once armed, a
+normal registration/authentication ceremony simply prompts for a press of any
+button (A or B); no binding setup is needed. Passkeys work because credentials
+are resident.
 
 A real-host test with `python-fido2` 2.2.1 `Fido2Client` over `/dev/hidraw0`
 passes registration, allow-list assertion and discoverable passkey assertion
@@ -287,17 +281,15 @@ does not replace hardware interoperability testing.
 
 1. **Get the image**: flash an `ultra-fido2-*` UF2/DFU artifact from a v2.15.0+
    release, or build with `make -j5 CURRENT_DEVICE_TYPE=ultra STANDALONE_FIDO2=1`.
-2. **Bind the buttons** (short press of either grants both UP and UV):
-   `hw settings btnpress -a -s -f STANDALONE_ACTION`,
-   `hw settings btnpress -b -s -f STANDALONE_ACTION`, `hw settings store`.
-3. **Select and arm**: `standalone set-mode fido2`, then `standalone trigger`
+2. **Select and arm**: `standalone set-mode fido2`, then `standalone trigger`
    (or the TOGGLE button).
-4. **Check GetInfo**: `hw fido2 ctap 04` — expect `versions` `U2F_V2` /
+3. **Check GetInfo**: `hw fido2 ctap 04` — expect `versions` `U2F_V2` /
    `FIDO_2_0`, `rk/up/uv=true`, `clientPin=false`.
-5. **Debug a registration**: `hw fido2 grant up`, `hw fido2 grant uv`, then
+4. **Debug a registration**: `hw fido2 grant up`, `hw fido2 grant uv`, then
    inject a MakeCredential request with `hw fido2 ctap <hex>`; inspect with
    `hw fido2 creds`.
-6. **Do a real ceremony**: open a WebAuthn site in a browser with USB HID
-   access to the device and tap the ACTION button when prompted.
-7. **Clean up**: `hw fido2 reset` wipes all FIDO2 credentials; `standalone
+5. **Do a real ceremony**: open a WebAuthn site in a browser with USB HID
+   access to the device and press any button (A or B) when prompted — no
+   binding configuration required.
+6. **Clean up**: `hw fido2 reset` wipes all FIDO2 credentials; `standalone
    disarm` hands the NFC field back.
